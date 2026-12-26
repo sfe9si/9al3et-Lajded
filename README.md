@@ -131,3 +131,13 @@ runtimes.json includes losslessly compressed vendor files. For a normal build le
 - EffekseerForWebGL, docs/Resources/Simple_Ring_Shape1.efk saved as ring.efk
 
 Run `python pack.py`, which checks the Git blob IDs, then `python base.py`. The pinned WebAssembly builds have their own upstream revisions distinct from the native reference submodules. The final classic game script is gzip packaged by compress.py and checked for a byte-identical round trip. The licenses are in THIRD_PARTY.txt and in the HTML.
+
+### Cinema update at Bab Diwan
+
+Open 9al3et-Lajded-Cinema.html locally. Press P and select Crépuscule • pluie, then switch Qualité to Normale or Haute for wet reflections. Éco is the default below 900 CSS pixels and skips the extra mirror render. Normale renders the mirror every second wet frame at 32% resolution per axis. Haute uses half resolution every wet frame. The plane assumes level paving.
+
+The WebGL cinema path adds bright-pass bloom, depth-limited headlight scattering and selectable Sfax or neutral grading. The headlight effect approximates scattering in 16 samples and has no volumetric shadow map. The lightweight path skips those passes. Four surface materials get derived roughness and ambient occlusion maps up to 1024 px. Four planting beds use 528 seeded gravel and leaf instances. Paint grime and scratches follow vehicle wear.
+
+Caméra • Vitesse widens the driving view by up to 11 degrees outside or 5 degrees inside and pulls the chase camera back by up to 1.65 m. Choose Fixe to disable this lens and distance response. Vehicle physics are unchanged.
+
+Rebuild with `python base.py` in the configured source tree. Run `python visuals_test.py after 9al3et-Lajded-Cinema.html` with Playwright Chromium. The test writes three local captures, checks the mirror pass, surface and instance counts, and compares the two lens settings.

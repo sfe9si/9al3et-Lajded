@@ -83,6 +83,8 @@ const fx=await (async()=>{
    base(sh);Object.assign(sh.uniforms,{nightGlow:lamp,sunDir:{value:sun},skyPower:daylight});
    let fs='uniform float nightGlow,skyPower;uniform vec3 sunDir;\n'+sh.fragmentShader;
    if(kind==='paint'){
+    sh.uniforms.wearFx=cinematic.damage;
+    fs='uniform float wearFx;\n'+fs;
     sh.vertexShader='varying vec3 pigment;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npigment=position;');
     fs=`SCRATCH_SHADER`+'varying vec3 pigment;\n'+fs.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
      vec3 cell=floor(pigment*285.);
@@ -90,10 +92,15 @@ const fx=await (async()=>{
      float mask=smoothstep(.813,.985,fleck)*(1.-smoothstep(3.,12.,length(vViewPosition)));
      diffuseColor.rgb+=mask*vec3(.042,.059,.074);
      roughnessFactor=mix(roughnessFactor,.14,mask);
-     if(length(vViewPosition)<7.){
+     float grime=wearFx*(.18+.38*(1.-smoothstep(-.45,.4,pigment.y)));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.145,.089,.046),grime*(.65+.35*fleck));
+     roughnessFactor=mix(roughnessFactor,.86,grime);
+     if(length(vViewPosition)<12.){
        vec2 panelUV=vec2(pigment.x+pigment.z*.76,pigment.y+.28*pigment.z);
        float wear=old_scratches(panelUV,2,vec2(.125,.063),.08,7.,.32,vec2(.3,.91));
-       wear=clamp(wear,0.,1.)*(1.-smoothstep(3.,7.,length(vViewPosition)));
+       wear+=wearFx*old_scratches(panelUV*1.47,3,vec2(.22,.15),.16,32.,.49,vec2(.8,.25));
+       wear=clamp(wear,0.,1.)*(.14+wearFx*.86)*(1.-smoothstep(5.,12.,length(vViewPosition)));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.29,.21),wear*wearFx);
        roughnessFactor=mix(roughnessFactor,.62,wear);
        diffuseColor.rgb+=vec3(.045)*wear;
      // Incised coat catches light at grazing angles.
@@ -178,10 +185,11 @@ const fx=await (async()=>{
  basins.minFilter=V.LinearMipmapLinearFilter;
  basins.generateMipmaps=true;
  basins.needsUpdate=true;
- const un={basins,frame:target.texture,depthTex:target.depthTexture,wave,invVP:inv,vp,prev,eye:Ne.position,autoPos:JA.position,movers,motion,pixel:new V.Vector2(),carAxis:new V.Vector2(),clockFx:0,sprayFx:0,rainFx:0,lightFx:1,shutter:0,showCar:1};
+ PASSES_SOURCE
+ const un={reflectionTex:reflection.texture,mirrorVP,planarOn:0,glow:glowB.texture,grade:1,speedFx:0,beam:0,basins,frame:target.texture,depthTex:target.depthTexture,wave,invVP:inv,vp,prev,eye:Ne.position,autoPos:JA.position,movers,motion,pixel:new V.Vector2(),carAxis:new V.Vector2(),clockFx:0,sprayFx:0,rainFx:0,lightFx:1,shutter:0,showCar:1};
  const uniforms=Object.fromEntries(Object.entries(un).map(([k,v])=>[k,{value:v}]));
  const quad=new V.FullScreenQuad(new V.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,vertexShader:'varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`POST_FRAGMENT`}));
- let first=true,lastAspect=0;
+ let first=true,lastAspect=0,lastFov=0;
  function render(dt){
   level();
   let hour=IA.time,elev=Math.sin((hour-6)*Math.PI/12),day=Me((elev+.12)*1.34,0,1);
@@ -202,8 +210,9 @@ const fx=await (async()=>{
   tailGlow.emissiveIntensity=.32+night*3+(DI[" "]||DI.s&&Hg>0?2:0);
   tails.forEach(o=>{o.visible=!fleet.bike;o.position.z=Ig[2].position.z/1.32*2.112});
   lamps.forEach(({front,rear},j)=>{rear.emissiveIntensity=.2+night*2.9+(w2[j].speed<2?1:0);front.emissiveIntensity=night*2.35});
-  Ne.updateMatrixWorld();if(lastAspect!==Ne.aspect){csm.updateFrustums();lastAspect=Ne.aspect;first=true}
+  Ne.updateMatrixWorld();if(lastAspect!==Ne.aspect||Math.abs(lastFov-Ne.fov)>1){lastFov=Ne.fov;csm.updateFrustums();lastAspect=Ne.aspect;first=true}
   csm.update();gI.traverseVisible(obj=>{if(obj.material)setup(obj.material)});
+  cinematic.damage.value=Me((IA.wear||0)/100,0,1);
   pose();
   if(!enabled){Tg.render(gI,Ne);pose(true);first=true;return}
   Tg.getDrawingBufferSize(size);target.setSize(size.x,size.y);
@@ -220,8 +229,12 @@ const fx=await (async()=>{
   uniforms.sprayFx.value=uA&&!fleet.bike&&Hg>3&&ZI.wheelIsInContact(2)&&ZI.wheelIsInContact(3)?wet*Me((Hg-3)/13,0,1):0;
   uniforms.rainFx.value=wet;uniforms.lightFx.value=day;uniforms.clockFx.value=u2;
   uniforms.shutter.value=first?0:Me(.016/Math.max(.001,dt),.15,.95);
-  Tg.setRenderTarget(target);Tg.render(gI,Ne);Tg.setRenderTarget(null);quad.render(Tg);
+  uniforms.planarOn.value=planar();
+  uniforms.speedFx.value=IA.staticLens?0:optics.pace;
+  uniforms.grade.value=IA.rawGrade?0:1;
+  uniforms.beam.value=_i.intensity>0&&!fleet.flight?Math.max(night,wet*.36):0;
+  Tg.setRenderTarget(target);Tg.render(gI,Ne);bloom();Tg.setRenderTarget(null);quad.render(Tg);
   pose(true);first=false;prev.copy(vp)
  }
- return {grip,render,spring,select,get active(){return enabled},toggle(){enabled=!enabled;ag(enabled?'Cinéma':'Simple')}}
+ return {metrics:cinematic.metrics,grip,render,spring,select,get active(){return enabled},toggle(){enabled=!enabled;ag(enabled?'Cinéma':'Simple')}}
 })();

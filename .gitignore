@@ -10,3 +10,7 @@ jolt.mjs
 effekseer.js
 effekseer.wasm
 ring.efk
+
+graphics-test.html
+after-*.jpg
+before-*.jpg

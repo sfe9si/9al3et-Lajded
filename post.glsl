@@ -1,3 +1,6 @@
+uniform sampler2D reflectionTex,glow;
+uniform mat4 mirrorVP;
+uniform float planarOn,speedFx,grade,beam;
 uniform sampler2D frame,depthTex,wave,basins;
 uniform mat4 invVP,vp,prev;
 uniform vec3 eye,autoPos;
@@ -79,6 +82,7 @@ void main(){
    }
   }
   vec2 dv=(projectPt(prev,old)-coord)*shutter;
+  dv*=1.+speedFx*.85*smoothstep(.18,.55,length(coord-.5));
   float lengthUV=length(dv);dv*=min(1.,.046/max(.00001,lengthUV));
   if(lengthUV>.00075){
    float den=1.;
@@ -102,6 +106,18 @@ void main(){
   float rough=mix(.87,.06,pool);
   vec4 res=trace(p+vec3(0,.06,0),reflect(ray,wetN),rough);
   vec3 sky=mix(vec3(.08,.104,.182),vec3(.46,.54,.58),lightFx);
+  if(planarOn>.5){
+    vec4 projected=mirrorVP*vec4(p.x,.027,p.z,1.);
+    vec2 st=.5+.5*projected.xy/max(projected.w,.001)+slope*.018;
+    if(projected.w>.0&&all(greaterThan(st,vec2(0.)))&&all(lessThan(st,vec2(1.)))){
+      vec2 dx=pixel*(.65+rough*5.);
+      vec3 reflected=texture2D(reflectionTex,st).rgb*.4+
+        .15*(texture2D(reflectionTex,st+dx).rgb+texture2D(reflectionTex,st-dx).rgb+
+             texture2D(reflectionTex,st+vec2(dx.x,-dx.y)).rgb+texture2D(reflectionTex,st+vec2(-dx.x,dx.y)).rgb);
+      float fade=edge(st)*(.46+.54*pool);
+      res.rgb=mix(res.rgb,reflected,fade);res.a=max(res.a,fade);
+    }
+  }
   float f=.22+.67*pow(1.-abs(ray.y),3.);
   color=mix(color,mix(sky,res.rgb,res.a),rainFx*f*(.49+.51*pool)*edge(uv));
  }else if(own&&range<15.&&p.y>.47){
@@ -128,6 +144,28 @@ void main(){
  }
  float fogSmoke=smoke(ray,range,vec3(-11.96,2.32,4.77),1.62)+smoke(ray,range,vec3(-26.,4.92,22.),2.5);
  color=mix(color,vec3(.73,.73,.705)*(.21+.79*lightFx),min(.8,fogSmoke));
+ // Integrate twin headlight cones through haze up to the visible surface.
+ if(beam>.001){
+   vec3 forward=vec3(-carAxis.x,-.048,-carAxis.y);
+   vec3 right=vec3(carAxis.y,0.,-carAxis.x);
+   float dt=min(31.,range)/16.,sum=0.;
+   for(int j=0;j<16;j++){
+     vec3 rel=eye+ray*(float(j)+.5)*dt-autoPos-vec3(0.,.13,0.)-forward*2.;
+     float z=dot(rel,forward);
+     if(z<0.||z>20.)continue;
+     float radius=.17+.21*z;
+     float radial=length(vec2(abs(dot(rel,right))-.61,(rel.y+.048*z)*1.6));
+     sum+=dt*(1.-smoothstep(radius*.3,radius,radial))*exp(-z*.16);
+   }
+   color+=vec3(1.,.86,.63)*sum*beam*(.017+.023*rainFx);
+ }
+ color+=texture2D(glow,coord).rgb*mix(.24,.045,lightFx);
+ vec3 clean=max(color,vec3(0.));
+ float lum=dot(clean,vec3(.2126,.7152,.0722));
+ vec3 warmth=mix(vec3(.94,.995,1.07),vec3(1.06,1.01,.95),smoothstep(.02,.56,lum));
+ vec3 graded=mix(vec3(lum),clean,1.065)*warmth;
+ graded=pow(max(graded,vec3(0.)),vec3(1.034))*1.075+vec3(.001,.002,.003);
+ color=mix(clean,graded,grade);
  gl_FragColor=vec4(color,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
