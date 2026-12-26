@@ -1,0 +1,27 @@
+[submodule "upstream/JoltPhysics"]
+	path = upstream/JoltPhysics
+	url = https://github.com/jrouwe/JoltPhysics.git
+[submodule "upstream/recastnavigation"]
+	path = upstream/recastnavigation
+	url = https://github.com/recastnavigation/recastnavigation.git
+[submodule "upstream/Terrain3D"]
+	path = upstream/Terrain3D
+	url = https://github.com/TokisanGames/Terrain3D.git
+[submodule "upstream/Effekseer"]
+	path = upstream/Effekseer
+	url = https://github.com/effekseer/Effekseer.git
+[submodule "upstream/material-maker"]
+	path = upstream/material-maker
+	url = https://github.com/RodZill4/material-maker.git
+[submodule "upstream/ozz-animation"]
+	path = upstream/ozz-animation
+	url = https://github.com/guillaumeblanc/ozz-animation.git
+[submodule "upstream/raylib"]
+	path = upstream/raylib
+	url = https://github.com/raysan5/raylib.git
+[submodule "upstream/FastNoiseLite"]
+	path = upstream/FastNoiseLite
+	url = https://github.com/Auburn/FastNoiseLite.git
+[submodule "upstream/meshoptimizer"]
+	path = upstream/meshoptimizer
+	url = https://github.com/zeux/meshoptimizer.git

@@ -47,3 +47,20 @@ python base.py
 
 - [FastNoiseLite](https://github.com/Auburn/FastNoiseLite) generates a seamless 192 × 192 depression map. Select **Crépuscule • pluie** in the phone menu to see the changing wet areas. The shader uses two world-space samples, rainfall and the ripple field. This changes the rendered reflections only. The MIT notice is in FastNoiseLite.h.
 - [meshoptimizer](https://github.com/zeux/meshoptimizer) reorders indices and vertices of the scanned boulder. The script checks oriented triangles including normals and UVs before writing stone.json. On the included asset, a simulated 16-entry LRU vertex cache misses 17,392 times versus 47,619 before reordering. This is a model-level diagnostic, not an FPS benchmark. See meshoptimizer-LICENSE.md.
+
+## Nine upstream projects
+The HTML remains offline. Git submodules under upstream/ are optional reference checkouts. To inspect one project, run e.g. `git submodule update --init upstream/JoltPhysics`. Downloading all nine can be large. The Python build needs none of those checkouts.
+
+FastNoiseLite and meshoptimizer are used in the offline asset tools above. For the other seven, this version ports individual routines to JS and GLSL. See THIRD_PARTY.txt for file paths, modifications and licenses. Run `node motion.test.cjs` for focused numerical checks, then use the Chromium checks above.
+
+| Project | Live use | Scope |
+|---|---|---|
+| JoltPhysics | Implicit spring impulse for pitch, roll and heave | Rapier still controls wheel contacts and collisions |
+| RecastNavigation | DetourCrowd swept circle prediction for approaching pedestrians | Local steering on existing sidewalks, no citywide navmesh |
+| Terrain3D | Height-weighted material blending for wet ground | Shader only, no Godot terrain editor |
+| Effekseer | Cubic curves shaping smoke growth and fade near food stalls | No external effect file player |
+| Material Maker | Two procedural scratch layers on nearby car paint | Shader port with a local random function |
+| ozz-animation | Wrapped gait cycle based on movement speed | Procedural rig, no Ozz skeleton import |
+| raylib | raymath velocity approach limits pedestrian acceleration | Three.js renders the scene |
+
+Use the default Cinema renderer for shader effects. Choose daylight to watch pedestrians, switch to rain to compare ground materials and approach the Thyna S21 to inspect paint. The motion ports run on the existing fixed simulation step.

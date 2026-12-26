@@ -14,6 +14,8 @@ def cut(a,b,s2):
  k=s.index(a);s=s[:k]+s2+s[s.index(b,k):]
 vendor=Path('vendor.out').read_text().replace('</script','<\\/script')
 sub('<script>', '<script>') if s.count('<script>')==1 else None
+vendor+=';\n'+Path('motion.js').read_text()
+sub('O+=W*x*3.55','O=sfMotion.cycle(O,W,x)')
 k=s.index('<script>');s=s[:k]+'<script>'+vendor+'</script>'+s[k:]
 sub('Tg=new Ar({antialias:!0})','liteMode=location.hash==="#lite",Tg=liteMode?new Ar({antialias:!0}):new VFX.WebGLRenderer({antialias:true,powerPreference:"high-performance"})')
 sub('wg.init(),Tg.init()', 'wg.init(),Tg.init?.()')
@@ -24,7 +26,7 @@ cut('for(let j of og){let sA=j.model.root;', '(t0(Ag(mC().x)','streets.walk();')
 sub('function M2(){if(fleet.tick())return;', 'function M2(){if(fleet.tick())return;fx.spring();')
 sub('["Nour E","Électrique",1620,4800,47,1.01,1.02,.95]', '["Nour E","Électrique",1620,4800,47,1.01,1.02,.95],["Thyna S21","Fastback",1450,4400,53,1.04,1.07,.88]')
 sub('if(id===14){part(white','if(id===20)detail(part);if(id===14){part(white')
-sub('function R2(y){location.hash',Path('street.js').read_text()+Path('fx.js').read_text().replace('SCAN_DATA',json.dumps(scan,separators=(',',':'))).replace('WET_MASK',wet).replace('POST_FRAGMENT',Path('post.glsl').read_text())+'function R2(y){location.hash')
+sub('function R2(y){location.hash',Path('street.js').read_text()+Path('fx.js').read_text().replace('SCAN_DATA',json.dumps(scan,separators=(',',':'))).replace('WET_MASK',wet).replace('SCRATCH_SHADER',Path('scratches.glsl').read_text()).replace('POST_FRAGMENT',Path('post.glsl').read_text())+'function R2(y){location.hash')
 sub('fleet.render(),Tg.render(gI,Ne)','fleet.render(),fx.render(R)')
 sub('window.test={fleet,tick','window.test={fx,streets,og,fleet,tick')
 sub('side:Dg,roughness:.79','side:Dg,name:"palm-leaves",roughness:.79')
@@ -49,4 +51,4 @@ sub('if(fleet.armed&&!uA','if(fleet.armed&&!uA')
 sub('const bounce=(()=>{','for(let windowMat of panes)windowMat.name="litWindow";for(let signMat of signs)signMat.name="litSign";const bounce=(()=>{')
 sub('L("Essayer la Thyna S21",()=>fx.select())','L("Essayer la Thyna S21",()=>fx.select()),L("Crépuscule • pluie",()=>{IA.rain=true;IA.time=18.32}),L("Midi • soleil",()=>{IA.rain=false;IA.time=12;_i.intensity=0}),L("Nuit • phares",()=>{IA.rain=false;IA.time=22;_i.intensity=125})')
 sub('if(duel&&["p","escape","i"]','if(duel&&["p","escape","i"]')
-Path('./9al3et-Lajded-Cinema.html').write_text(s+'\n<!-- Boulder 01, Poly Haven, CC0. https://polyhaven.com/a/boulder_01 | Three.js MIT, CSM, FullScreenQuad -->')
+Path('./9al3et-Lajded-Cinema.html').write_text(s+'\n<!-- '+Path('THIRD_PARTY.txt').read_text().replace('--','- -')+' -->\n<!-- Boulder 01, Poly Haven, CC0. https://polyhaven.com/a/boulder_01 | Three.js MIT, CSM, FullScreenQuad -->')

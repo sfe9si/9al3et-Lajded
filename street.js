@@ -51,10 +51,22 @@ function walk(){
  if(x*ped.dir<0&&Math.abs(z)<.86){vz+=(Math.abs(z)<.08?ped.dir:Math.sign(z))*pressure;vx*=Me(dist-.65,.05,1)}
  if(dist<1.17){vx+=x/dist*pressure;vz+=z/dist*pressure}
  }
- for(let other of og)if(other!==ped&&other.lane===ped.lane&&other.model.root.visible)steer(other.model.root.position,2.5,1.94);
+ for(let other of og)if(other!==ped&&other.lane===ped.lane&&other.model.root.visible){
+   const q=other.model.root.position;
+   const t=sfMotion.entry(q.x-p.x,q.z-p.z,ped.vel.x-other.vel.x,ped.vel.z-other.vel.z,.78);
+   if(t<1.25 && q.x*ped.dir>p.x*ped.dir){
+     // Near a kerb, step toward the interior and slow down.
+     let side=ped.dir;
+     if(p.z<lo+.8)side=1;
+     if(p.z>hi-.8)side=-1;
+     vz+=side*(1.25-t)*1.14;
+     vx*=.53+.35*t;
+   }
+   steer(q,2.5,1.94);
+ }
  steer(JA.position,4.1,4);if(!uA)steer(cI.root.position,2.3,2.8);
  if(ped.wait>0)vx=vz=0;
- ped.vel.x+=(vx-ped.vel.x)*.14;ped.vel.z+=(vz-ped.vel.z)*.14;
+ sfMotion.approach(ped.vel,vx,vz,(ped.wait>0?6:4.8)*A);
  let nx=Me(p.x+ped.vel.x*A,left,right),nz=Me(p.z+ped.vel.z*A,lo+.34,hi-.34);
  if(og.some(q=>q!==ped&&q.lane===ped.lane&&q.model.root.visible&&Math.hypot(q.model.root.position.x-nx,q.model.root.position.z-nz)<.57)){nx=p.x;nz=p.z}
  let pace=Math.hypot(nx-p.x,nz-p.z)/A;

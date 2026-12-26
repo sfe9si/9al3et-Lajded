@@ -17,9 +17,9 @@ const fx=await (async()=>{
   let change=Me((Hg-lastSpeed)/A,-10,10);lastSpeed=Hg;
   let lift=0;for(let i=0;i<4;i++)lift+=ZI.wheelSuspensionLength(i)*.25;
   let impulse=Me((lift-oldLift)*22,-.6,.6);oldLift=lift;
-  pitchRate+=((.006*change-pitch)*104-pitchRate*14)*A;
-  rollRate+=((Me(-r0*Hg*Hg*.0035,-.104,.104)-roll)*108-rollRate*13)*A;
-  bobRate+=(-bob*152-bobRate*14)*A+impulse*.33;
+  pitchRate=sfMotion.spring(pitchRate,pitch-.006*change,104,14,A);
+  rollRate=sfMotion.spring(rollRate,roll-Me(-r0*Hg*Hg*.0035,-.104,.104),108,13,A);
+  bobRate=sfMotion.spring(bobRate+impulse*.33,bob,152,14,A);
   pitch+=pitchRate*A;roll+=rollRate*A;bob=Me(bob+bobRate*A,-.074,.074)
  }
  function pose(unwind=false){
@@ -51,12 +51,19 @@ const fx=await (async()=>{
    let fs='uniform float nightGlow,skyPower;uniform vec3 sunDir;\n'+sh.fragmentShader;
    if(kind==='paint'){
     sh.vertexShader='varying vec3 pigment;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npigment=position;');
-    fs='varying vec3 pigment;\n'+fs.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+    fs=`SCRATCH_SHADER`+'varying vec3 pigment;\n'+fs.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
      vec3 cell=floor(pigment*285.);
      float fleck=fract(sin(dot(cell,vec3(12.9,77.7,15.3)))*43758.5);
      float mask=smoothstep(.813,.985,fleck)*(1.-smoothstep(3.,12.,length(vViewPosition)));
      diffuseColor.rgb+=mask*vec3(.042,.059,.074);
-     roughnessFactor=mix(roughnessFactor,.14,mask);`);
+     roughnessFactor=mix(roughnessFactor,.14,mask);
+     if(length(vViewPosition)<7.){
+       vec2 panelUV=vec2(pigment.x+pigment.z*.76,pigment.y+.28*pigment.z);
+       float wear=old_scratches(panelUV,2,vec2(.125,.063),.08,7.,.32,vec2(.3,.91));
+       wear=clamp(wear,0.,1.)*(1.-smoothstep(3.,7.,length(vViewPosition)));
+       roughnessFactor=mix(roughnessFactor,.62,wear);
+       diffuseColor.rgb+=vec3(.045)*wear;
+     }`);
    }
    if(kind==='pom')fs=fs.replace('#include <map_fragment>',`
     vec2 uvp=vMapUv;

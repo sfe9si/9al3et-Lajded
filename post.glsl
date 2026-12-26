@@ -33,6 +33,15 @@ vec4 trace(vec3 pos,vec3 dir,float rough){
  }
  return vec4(0.);
 }
+// Effekseer cubic curves for plume growth and dissipation.
+float plumeEase(float t){
+ float x=2.*min(t,1.-t);
+ return t<=.5 ? .5*x*x*x : 1.-.5*x*x*x;
+}
+// Terrain3D material accumulation, reduced to two layers.
+float layerWeight(float coverage,float h){
+ return exp2(2.*log2(max(1e-5,1.+coverage+h)))*coverage;
+}
 float smoke(vec3 dir,float farClip,vec3 origin,float radius){
  vec3 off=eye-origin;float mid=-dot(off,dir);
  if(mid<0.||mid>farClip+radius||length(off+dir*mid)>radius)return 0.;
@@ -42,10 +51,12 @@ float smoke(vec3 dir,float farClip,vec3 origin,float radius){
   vec3 q=(off+dir*dist)/radius;
   float y=q.y+.9;
   q.x-=.18*y+.065*sin(y*6.+clockFx*2.);
-  float profile=1.-smoothstep(.03,.21+.19*y,length(q.xz));
+  float remaining=1.-clamp(y/1.85,0.,1.);
+  float spread=1.-remaining*remaining*remaining;
+  float profile=1.-smoothstep(.03,.16+.34*spread,length(q.xz));
   vec2 uv=q.xz*3.7+vec2(q.y*1.6,q.y*3.-clockFx*.86);
   float turb=.68*noise2(uv)+.32*noise2(2.6*uv+.3*clockFx);
-  density+=profile*smoothstep(0.,.33,y)*(1.-smoothstep(.44,1.84,y))*smoothstep(.2,.78,turb);
+  density+=profile*smoothstep(0.,.33,y)*(1.-plumeEase(clamp((y-.44)/1.4,0.,1.)))*smoothstep(.2,.78,turb);
  }
  return 1.-exp(-density*.235);
 }
@@ -85,6 +96,9 @@ void main(){
   vec2 q=p.xz*.143,dd=vec2(1./96.,0.);
   vec2 slope=vec2(texture2D(wave,q+dd).r-texture2D(wave,q-dd).r,texture2D(wave,q+dd.yx).r-texture2D(wave,q-dd.yx).r);
   vec3 wetN=normalize(vec3(slope.x*.21,1.,slope.y*.21));
+  float water=layerWeight(pool,basin);
+  float asphalt=layerWeight(1.-pool,1.-basin);
+  pool=water/max(1e-8,water+asphalt);
   float rough=mix(.87,.06,pool);
   vec4 res=trace(p+vec3(0,.06,0),reflect(ray,wetN),rough);
   vec3 sky=mix(vec3(.08,.104,.182),vec3(.46,.54,.58),lightFx);
