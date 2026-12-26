@@ -1,19 +1,52 @@
 const fx=await (async()=>{
  const V=VFX;
  const scan=SCAN_DATA;
+ const field=Uint8Array.from(atob('WET_MASK'),c=>c.charCodeAt(0));
+ let wet=IA.rain?1:0;
+ function grip(i){
+   const dry=2.25*fleet.grip;
+   if(!wet||!ZI.wheelIsInContact(i))return dry;
+   const p=ZI.wheelContactPoint(i);
+   const pool=sfMotion.coverage(field,p.x,p.z,wet);
+   const tread=IA.gear.tyres;
+   const damp=tread?1.96:1.59;
+   const standing=tread?1.61:1.06;
+   return dry+(Math.min(dry,damp+(standing-damp)*pool)-dry)*wet;
+ }
  const geom=new iI;
  for(let [j,name] of ['position','normal','uv','index'].entries()){
    const raw=Uint8Array.from(atob(scan[j]),v=>v.charCodeAt(0)).buffer;
    if(j===3)geom.setIndex(Array.from(new Uint16Array(raw)));else geom.setAttribute(name,new qI(new Float32Array(raw),j===2?2:3))
  }
+ const lods=[geom,...LOD_DATA.map(txt=>{
+   const model=new iI;
+   for(const key of ['position','normal','uv'])model.setAttribute(key,geom.getAttribute(key));
+   model.setIndex(Array.from(new Uint16Array(Uint8Array.from(atob(txt),c=>c.charCodeAt(0)).buffer)));
+   return model;
+ })],rocks=[];
+ function level(){
+   for(const rock of rocks){
+     const d=Ne.position.distanceToSquared(rock.position);
+     rock.geometry=lods[d<81?0:d<729?1:2];
+   }
+ }
  const stone=await S(scan[4],scan[5],1);
  for(let [xx,zz,sz] of [[-10.58,10.96,.41],[11.52,10.65,.49],[21.36,19.42,.46],[-32.51,18,.39]]){
- a(gI,geom,stone,xx,.079,zz,sz,sz,sz).rotation.y=xx;D(xx,.15,zz,.42,.3,.48)
+ const rock=a(gI,geom,stone,xx,.079,zz,sz,sz,sz);rock.rotation.y=xx;rocks.push(rock);D(xx,.15,zz,.42,.3,.48)
  }
  const select=()=>{if(uA&&Math.abs(Hg)>1.6)return ag("Arrête-toi avant de changer");fleet.selectCar();ag("Thyna S21 · E pour monter")};
  // Damped sprung body moves independently from the controller's wheel contact transforms.
  let lastSpeed=0,pitch=0,pitchRate=0,roll=0,rollRate=0,bob=0,bobRate=0,oldLift=0;
  function spring(){
+  wet=Me(wet+A*(IA.rain?.65:-.32),0,1);
+  // Jolt anti-roll bar adapted to impulses at Rapier contact points.
+  if(uA&&!fleet.bike&&Math.abs(Hg)>.15)for(let i=0;i<4;i+=2){
+    if(!ZI.wheelIsInContact(i)||!ZI.wheelIsInContact(i+1))continue;
+    const impulse=sfMotion.antiRoll(ZI.wheelSuspensionLength(i),ZI.wheelSuspensionLength(i+1),i?4800:6100,A);
+    if(Math.abs(impulse)<.001)continue;
+    gg.applyImpulseAtPoint(sI(0,impulse,0),ZI.wheelContactPoint(i),true);
+    gg.applyImpulseAtPoint(sI(0,-impulse,0),ZI.wheelContactPoint(i+1),true);
+  }
   let change=Me((Hg-lastSpeed)/A,-10,10);lastSpeed=Hg;
   let lift=0;for(let i=0;i<4;i++)lift+=ZI.wheelSuspensionLength(i)*.25;
   let impulse=Me((lift-oldLift)*22,-.6,.6);oldLift=lift;
@@ -32,7 +65,7 @@ const fx=await (async()=>{
    if(!unwind)part.position.y+=lift
   }
  }
- if(liteMode)return {spring,select,active:false,render(){pose();Tg.render(gI,Ne);pose(true)},toggle(){ag("Mode WebGPU léger")}};
+ if(liteMode)return {grip,spring,select,active:false,render(){level();pose();Tg.render(gI,Ne);pose(true)},toggle(){ag("Mode WebGPU léger")}};
  let enabled=true,night=0;
  const sun=new V.Vector3(),lamp={value:0},daylight={value:1},clock={value:0};
  const csm=new V.CSM({camera:Ne,parent:gI,maxFar:142,cascades:3,mode:'practical',shadowMapSize:innerWidth<720?512:1024,lightDirection:new V.Vector3(-1,-1,-1).normalize(),shadowBias:-.00032,lightIntensity:3.8,lightMargin:60});
@@ -63,6 +96,9 @@ const fx=await (async()=>{
        wear=clamp(wear,0.,1.)*(1.-smoothstep(3.,7.,length(vViewPosition)));
        roughnessFactor=mix(roughnessFactor,.62,wear);
        diffuseColor.rgb+=vec3(.045)*wear;
+     // Incised coat catches light at grazing angles.
+     float edgeWear=clamp(fwidth(wear),0.,1.)*wear;
+     diffuseColor.rgb+=vec3(.07,.065,.056)*edgeWear;
      }`);
    }
    if(kind==='pom')fs=fs.replace('#include <map_fragment>',`
@@ -136,17 +172,18 @@ const fx=await (async()=>{
   }
  }
  let objects=[...w2.map(k=>k.model),...og.map(k=>k.model.root)],movers=objects.map(()=>new V.Vector4()),motion=objects.map(()=>new V.Vector3()),old=objects.map(()=>new V.Vector3());
- const basins=new V.DataTexture(Uint8Array.from(atob('WET_MASK'),c=>c.charCodeAt(0)),192,192,V.RedFormat);
+ const basins=new V.DataTexture(field,192,192,V.RedFormat);
  basins.wrapS=basins.wrapT=V.RepeatWrapping;
  basins.magFilter=V.LinearFilter;
  basins.minFilter=V.LinearMipmapLinearFilter;
  basins.generateMipmaps=true;
  basins.needsUpdate=true;
- const un={basins,frame:target.texture,depthTex:target.depthTexture,wave,invVP:inv,vp,prev,eye:Ne.position,autoPos:JA.position,movers,motion,pixel:new V.Vector2(),carAxis:new V.Vector2(),clockFx:0,rainFx:0,lightFx:1,shutter:0,showCar:1};
+ const un={basins,frame:target.texture,depthTex:target.depthTexture,wave,invVP:inv,vp,prev,eye:Ne.position,autoPos:JA.position,movers,motion,pixel:new V.Vector2(),carAxis:new V.Vector2(),clockFx:0,sprayFx:0,rainFx:0,lightFx:1,shutter:0,showCar:1};
  const uniforms=Object.fromEntries(Object.entries(un).map(([k,v])=>[k,{value:v}]));
  const quad=new V.FullScreenQuad(new V.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,vertexShader:'varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`POST_FRAGMENT`}));
- let first=true,lastAspect=0,wet=IA.rain?1:0;
+ let first=true,lastAspect=0;
  function render(dt){
+  level();
   let hour=IA.time,elev=Math.sin((hour-6)*Math.PI/12),day=Me((elev+.12)*1.34,0,1);
   const dusk=Math.exp(-Math.pow(elev/.235,2)),angle=(hour-6)*Math.PI/12;
   night=1-Me((elev+.12)/.39,0,1);lamp.value=night;daylight.value=day;
@@ -179,11 +216,12 @@ const fx=await (async()=>{
    movers[j].set(p.x,p.y+(j<9?.67:.94),p.z,!obj.visible?0:j<9?4.85:.96);
    motion[j].subVectors(p,old[j]);old[j].copy(p)
   });
-  wet=Me(wet+dt*(IA.rain?.65:-.32),0,1);if(wet>0)rain(dt);
+  if(wet>0)rain(dt);
+  uniforms.sprayFx.value=uA&&!fleet.bike&&Hg>3&&ZI.wheelIsInContact(2)&&ZI.wheelIsInContact(3)?wet*Me((Hg-3)/13,0,1):0;
   uniforms.rainFx.value=wet;uniforms.lightFx.value=day;uniforms.clockFx.value=u2;
   uniforms.shutter.value=first?0:Me(.016/Math.max(.001,dt),.15,.95);
   Tg.setRenderTarget(target);Tg.render(gI,Ne);Tg.setRenderTarget(null);quad.render(Tg);
   pose(true);first=false;prev.copy(vp)
  }
- return {render,spring,select,get active(){return enabled},toggle(){enabled=!enabled;ag(enabled?'Cinéma':'Simple')}}
+ return {grip,render,spring,select,get active(){return enabled},toggle(){enabled=!enabled;ag(enabled?'Cinéma':'Simple')}}
 })();

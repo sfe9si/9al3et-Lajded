@@ -4,7 +4,7 @@ uniform vec3 eye,autoPos;
 uniform vec4 movers[33];
 uniform vec3 motion[33];
 uniform vec2 pixel,carAxis;
-uniform float clockFx,rainFx,lightFx,shutter,showCar;
+uniform float clockFx,sprayFx,rainFx,lightFx,shutter,showCar;
 varying vec2 coord;
 float h12(vec2 p){return fract(sin(dot(p,vec2(37.17,73.53)))*18473.191);}
 float noise2(vec2 p){vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);return mix(mix(h12(a),h12(a+vec2(1,0)),b.x),mix(h12(a+vec2(0,1)),h12(a+1.),b.x),b.y);}
@@ -107,6 +107,24 @@ void main(){
  }else if(own&&range<15.&&p.y>.47){
   vec4 r=trace(p+norm*.095,reflect(ray,norm),.1);
   color+=r.rgb*r.a*.155*edge(uv);
+ }
+ // Twin spray plumes at the rear wheels. Quartic Effekseer fade.
+ if(sprayFx>.001&&showCar>.5){
+  vec3 origin=vec3(autoPos.x,.34,autoPos.z)+vec3(carAxis.x,0.,carAxis.y)*2.25;
+  vec3 right=vec3(carAxis.y,0.,-carAxis.x);
+  float mist=0.;
+  for(int i=0;i<2;i++){
+   vec3 to=origin+right*(i==0?.89:-.89)-eye;
+   float hit=dot(ray,to);
+   if(hit<=0.||hit>=range)continue;
+   vec3 local=ray*hit-to;
+   float r=length(local*vec3(1.,1.35,1.));
+   if(r>.73)continue;
+   float life=clamp(r/.73,0.,1.);
+   float grain=noise2(local.xy*18.+vec2(local.z*6.,-clockFx*9.));
+   mist+=(1.-life*life*life*life)*grain;
+  }
+  color=mix(color,vec3(.56,.64,.68)*(.35+.65*lightFx),min(.46,mist*.48*sprayFx));
  }
  float fogSmoke=smoke(ray,range,vec3(-11.96,2.32,4.77),1.62)+smoke(ray,range,vec3(-26.,4.92,22.),2.5);
  color=mix(color,vec3(.73,.73,.705)*(.21+.79*lightFx),min(.8,fogSmoke));

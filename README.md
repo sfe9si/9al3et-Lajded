@@ -64,3 +64,26 @@ FastNoiseLite and meshoptimizer are used in the offline asset tools above. For t
 | raylib | raymath velocity approach limits pedestrian acceleration | Three.js renders the scene |
 
 Use the default Cinema renderer for shader effects. Choose daylight to watch pedestrians, switch to rain to compare ground materials and approach the Thyna S21 to inspect paint. The motion ports run on the existing fixed simulation step.
+
+## Sidewalks, wheel contact and distance detail
+The latest build uses the pinned Recast C++ implementation offline. It rasterizes the three modeled sidewalk strips, marks twelve bench footprints, erodes the walkable region for agent clearance and generates polygon meshes. The JS walker reads conservative cross-sections of these polygons. This assumes one continuous passage per slice, so it must be replaced with corridor queries before adding branching streets. Bench rendering and fixed collision boxes use the same exported placement data. raymath.h supplies native vector interpolation in the exporter.
+
+FastNoiseLite's surface field and the two-layer Terrain3D blend are sampled at each grounded wheel, using bilinear base-level samples. The shader uses mipmaps at distance. Wetness advances on the fixed physics step. Jolt-style paired anti-roll impulses are applied only on grounded axles in moving cars. The deformation of the body remains visual and separate from wheel contacts. The ozz-inspired blend controls walking and running poses. Effekseer quartic falloff shapes rear wheel mist, a screen effect, and Material Maker scratches modulate paint highlights.
+
+Meshoptimizer produces shared-vertex rock LODs at 9 and 27 metres. Triangles per instance are 27,452, 4,077 and 777. All levels retain the same fixed collider. These counts are not a frame rate measurement.
+
+### Optional asset rebuild on Linux
+Normal builds still use only Python and the checked-in assets. For native regeneration, use a C++17 compiler, Node 22.18+ and these three submodules. Run from the root of the Git checkout.
+
+```sh
+git submodule update --init upstream/recastnavigation upstream/raylib upstream/meshoptimizer
+sh bake.sh
+node optimize.mjs
+node lod.mjs
+python base.py
+node motion.test.cjs
+python qa.py 9al3et-Lajded-Cinema.html
+python play.py 9al3et-Lajded-Cinema.html
+```
+
+The QA run samples 4,600 traffic and pedestrian updates. It then enters the Thyna, drives and turns under rain for 108 steps and checks displacement, engine force and per-wheel friction. Use the normal phone menu to try the rainy dusk preset. The simulation test runs in a temporary instrumented copy of the game.

@@ -22,3 +22,16 @@ for(let fps of [30,60,120]){
  assert(Math.abs(Math.sin(phase)-Math.sin(9*3.55))<1e-8);
 }
 console.log('Motion checks passed');
+const wet=Buffer.from(require('node:fs').readFileSync('wet.b64','utf8'),'base64');
+let min=1,max=0;
+for(let i=-500;i<=500;i++){
+ const value=m.coverage(wet,i*.1,14,1);
+ assert(value>=0&&value<=1);
+ min=Math.min(min,value);max=Math.max(max,value);
+}
+assert(min<.1&&max>.9);
+assert(m.antiRoll(.2,.35,4800,.016)===-m.antiRoll(.35,.2,4800,.016));
+assert.equal(m.antiRoll(.3,.3,6100,.016),0);
+assert.equal(m.gait(0).weight,0);
+assert(m.gait(5).knee>m.gait(2).knee);
+console.log('Wet surface, axle impulses and gait checks passed');

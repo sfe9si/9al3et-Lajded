@@ -166,3 +166,9 @@ applications, and to alter it and redistribute it freely, subject to the followi
 
   3. This notice may not be removed or altered from any source distribution.
 
+
+Additional adaptations for the sidewalk and road update
+Jolt/Physics/Vehicle/VehicleConstraint.cpp, VehicleAntiRollBar — equal and opposite impulses on Rapier wheel contacts.
+src/animation/runtime/blending_job.cc — normalized weighting adapted to local angular gait channels.
+Dev/Cpp/Effekseer/Effekseer/Parameter/Effekseer.Easing.h — quartic falloff for wheel spray.
+Recast is compiled for offline polygon construction and raylib's raymath.h for bench placement.
