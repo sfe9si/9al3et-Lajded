@@ -12,7 +12,7 @@ def chapter(s):
  with wave.open(buf,'wb') as wav:
   wav.setparams((1,2,16000,0,'NONE',''))
   wav.writeframes(b''.join(struct.pack('<h',int(11500*math.sin(.42*i+.000052*i*i)*math.exp(-i/540))) for i in range(2400)))
- data=Path('tyres.js').read_text()+Path('atlas.js').read_text()+Path('district.js').read_text().replace('SERIAL_DATA',json.dumps(chapters,ensure_ascii=False)).replace('SIGNAL_DATA',base64.b64encode(buf.getvalue()).decode())
+ data=Path('lab/tour.js').read_text()+Path('tyres.js').read_text()+Path('atlas.js').read_text()+Path('district.js').read_text().replace('SERIAL_DATA',json.dumps(chapters,ensure_ascii=False)).replace('SIGNAL_DATA',base64.b64encode(buf.getvalue()).decode())
  def sub(a,b):
   nonlocal s
   assert s.count(a)==1,a

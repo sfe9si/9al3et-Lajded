@@ -1,10 +1,12 @@
 const district=(()=>{
  const chapters=SERIAL_DATA;
  const places=[...uB.map(p=>[p.name,p.x,p.z+2.4]),['Café du rempart',-26,25],['Bab Diwan',0,5],['Bancs du boulevard',12,32],['Place des affiches',-11,13]];
+ const tour=SfaxTour.create(places,atlas);
  function choose(canvas){
    canvas.style.cursor='crosshair';
    canvas.title='Touche la carte pour suivre un point à pied';
    canvas.onclick=event=>{
+     if(tour.active())return ag("Arrête la tournée dans le GPS");
      if(s.active)return ag('Suspends l’enquête avant de changer de destination');
      const r=canvas.getBoundingClientRect();
      const x=((event.clientX-r.left)/r.width-.5)*1060,z=((event.clientY-r.top)/r.height-.5)*1060;
@@ -84,6 +86,17 @@ const district=(()=>{
  }
  function tick(){
    const p=mC();patrol(p);
+   if(tour.active()){
+     if(uA||fleet.flight||fleet.duel||challenge.running||sprint.active||s.heat){
+       tour.stop();redirect(-1);ag('Tournée interrompue');
+     }else{
+       const event=tour.step(p.x,p.z,A);
+       if(event==='timeout'){redirect(-1);ag('Temps écoulé • Relance la tournée')}
+       if(event==='next'){redirect(tour.next);sound();ag('Étape validée • '+tour.count+'/4')}
+       if(event==='done'){redirect(-1);IA.cash+=18;sound();save('Bab Diwan • Tournée réussie • +18 DT')}
+     }
+   }
+   beacon.scale.setScalar(tour.active()?tour.pulse:1);
    for(let i=0;i<4;i++)s.cool[i]=Math.max(0,s.cool[i]-A);
    if(s.shops.length&&(s.income+=A)>=90){s.income-=90;s.bank+=s.shops.length*4;oi()}
    if(s.active&&s.remaining>0&&(s.remaining-=A)<=0){
@@ -95,7 +108,7 @@ const district=(()=>{
    const [,x,z]=places[id];beacon.position.set(x,.15,z);
    if((clock-=A)<=0){
      clock=.55;line=atlas.path(p.x,p.z,x,z);
-     if(!nearby&&dist(id)<3.6){nearby=true;sound();ag(s.active?'À pied • E ou Agir pour enquêter':'Destination atteinte')}
+     if(!tour.active()&&!nearby&&dist(id)<3.6){nearby=true;sound();ag(s.active?'À pied • E ou Agir pour enquêter':'Destination atteinte')}
    }
  }
  function paint(ctx,full,scale){
@@ -108,7 +121,7 @@ const district=(()=>{
  }
  function hud(){
    const id=goal();
-   if(id>=0)PI('task').innerHTML+='<br><span style="color:#6dffe2">'+(s.active?'Dossier '+(s.step+1)+'/60 · ':'GPS · ')+places[id][0]+' · '+Math.round(dist(id))+' m'+(s.remaining>0?' · '+Math.ceil(s.remaining)+' s':'')+'</span>';
+   if(id>=0)PI('task').innerHTML+='<br><span style="color:#6dffe2">'+(tour.active()?'Tournée '+(tour.count+1)+'/4 • '+tour.seconds+' s • ':s.active?'Dossier '+(s.step+1)+'/60 · ':'GPS · ')+places[id][0]+' · '+Math.round(dist(id))+' m'+(s.remaining>0?' · '+Math.ceil(s.remaining)+' s':'')+'</span>';
    if(s.heat)PI('task').innerHTML+='<br><b style="color:#ff8e73">Recherche • '+Math.ceil(s.heat)+' s</b>';
  }
  const available=()=>s.active&&goal()>=0&&dist(goal())<3.6&&!uA&&!fleet.flight&&!fleet.duel;
@@ -137,7 +150,7 @@ const district=(()=>{
        const last=act>0&&s.step%10===0?answers[act-1][s.choices[act-1]]+' ':'';
        title('LE NÉGATIF • '+(s.step+1)+'/60 • '+chapters[act].name,name,last+(available()?story:'Rejoins '+places[id][0]+' à pied pour examiner la piste.')+(s.remaining>0?' • '+Math.ceil(s.remaining)+' s':''));
        if(!s.active)L(s.step%10===6?'Course • 55 s':'Suivre la piste',()=>{
-         if(s.heat||sprint.active||challenge.running||fleet.duel||fleet.flight)return ag('Termine ton activité en cours');s.active=true;s.remaining=s.step%10===6?55:0;redirect(-1);oi();tick();if(available())JB('serial')
+         if(tour.active()||s.heat||sprint.active||challenge.running||fleet.duel||fleet.flight)return ag('Termine ton activité en cours');s.active=true;s.remaining=s.step%10===6?55:0;redirect(-1);oi();tick();if(available())JB('serial')
        });
        else{
          if(available()){
@@ -162,7 +175,15 @@ const district=(()=>{
      L('Retour à l’enquête',()=>JB('serial'));
    }else if(page==='gps'){
      title('BAB DIWAN • GPS','Où aller ?',s.active?'Suspends l’enquête pour changer de trajet.':'Itinéraire piéton turquoise • distance à vol d’oiseau');
-     if(!s.active){
+     if(tour.active()){
+       L('Arrêter la tournée',()=>{tour.stop();redirect(-1)})
+     }else if(!s.active){
+       L('Tournée à pied • 4 étapes • 90 s • 18 DT',()=>{
+         if(uA||s.heat||sprint.active||challenge.running||fleet.duel||fleet.flight)return ag('Reviens à pied en mode libre');
+         const p=mC();
+         if(!tour.start(p.x,p.z))return ag('Rejoins le quartier de Bab Diwan');
+         redirect(tour.next);tick();ag('Suis les quatre repères turquoise à pied')
+       });
        places.forEach(([name],i)=>L(name+' · '+Math.round(dist(i))+' m',()=>{redirect(i);tick();ag(line.length?'Trajet calculé':'Hors zone GPS')}));
        L('Effacer le trajet',()=>redirect(-1))
      }
@@ -187,5 +208,5 @@ const district=(()=>{
    }
    L('Retour au jeu',()=>{})
  }
- return {menu,tick,hud,paint,available,places,atlas,choose,get locked(){return s.heat>0||s.remaining>0}};
+ return {tour,menu,tick,hud,paint,available,places,atlas,choose,get locked(){return s.heat>0||s.remaining>0}};
 })();

@@ -141,3 +141,19 @@ The WebGL cinema path adds bright-pass bloom, depth-limited headlight scattering
 Caméra • Vitesse widens the driving view by up to 11 degrees outside or 5 degrees inside and pulls the chase camera back by up to 1.65 m. Choose Fixe to disable this lens and distance response. Vehicle physics are unchanged.
 
 Rebuild with `python base.py` in the configured source tree. Run `python visuals_test.py after 9al3et-Lajded-Cinema.html` with Playwright Chromium. The test writes three local captures, checks the mirror pass, surface and instance counts, and compares the two lens settings.
+
+## Tournée de Bab Diwan et atelier technique
+
+À pied en mode libre, ouvrir **P → GPS • Destinations → Tournée à pied**. Passer dans les quatre cercles turquoise en 90 secondes pour recevoir 18 DT. Le dernier arrêt est Bab Diwan. L’ordre des trois autres minimise la distance sur la grille piétonne au départ. L’entrée en véhicule, une poursuite ou un autre défi interrompt la tournée. Le GPS permet de l’arrêter. Le chronomètre en cours ne survit pas à une fermeture du jeu.
+
+The offline bundle now uses XState for tour transitions, KDBush for checkpoint proximity and Tween.js easing for the active beacon. The generated script and licenses are committed, so python base.py remains sufficient. To edit tour.mjs, install dependencies and regenerate tour.js before rebuilding.
+
+    cd lab
+    npm ci --legacy-peer-deps --ignore-scripts
+    npm run bundle
+    npm test
+    npm run dev
+
+Use Node 24. The local Vite dashboard searches 99 pinned source trees, excluding item 5. It separates existing integrations, new gameplay, offline tools, tests and 59 references with no integration. The snapshot records root folders, selected build files and license filenames. It is neither a license audit nor a list of exact shipping versions. The npm lock, existing submodules and third-party notices govern actual versions. To inspect a source folder without installing an engine, run python checkout.py 1 --folder examples from lab. Add --plan for a dry run. Each ID uses a new ignored folder and requires GitHub network access. No upstream build scripts run automatically.
+
+From the project root, python lab/export.py refreshes the 111 × 111 obstacle sample and eight paths from the current HTML. Run python lab/tour_test.py with the same Chromium settings as verify.py. It taps the GPS menu and teleports between stops to verify order constraints and a single payout. Vitest compares path distances, tests cancellation and expiry, generates an in-memory sidewalk glTF, samples synthetic terrain, and compares free fall between two engines. The projection test uses a synthetic origin and does not establish geographic accuracy. Babylon and PlayCanvas only supply vector math in the tests. No second renderer is loaded by the game.

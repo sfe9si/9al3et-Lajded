@@ -14,3 +14,5 @@ ring.efk
 graphics-test.html
 after-*.jpg
 before-*.jpg
+lab/checkouts/
+lab/dist/
