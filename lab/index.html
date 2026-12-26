@@ -5,6 +5,7 @@
 </style>
 <small>9AL3ET LAJDED　/　BAB DIWAN</small>
 <h1>Atelier technique</h1>
+<a href="?studio">Ouvrir le studio 3D et les tracés GPS ↗</a>
 <p>Recherche par dépôt, dossier ou outil de compilation. Les liens ouvrent la révision consultée. Le statut décrit l’usage du projet, les versions embarquées peuvent différer.</p>
 <input type="search" placeholder="Ex. shaders, mesh, CMake" aria-label="Recherche"><select aria-label="Usage"><option value="">Tous les usages</option></select>
 <p id="count"></p><main></main>
@@ -12,10 +13,12 @@
 import sources from './sources.json'
 import trees from './trees.json'
 const status=n=>Object.entries({
+ 'Production · cabine et récit':[51,58,64,78,80],
+ 'Studio · visualisation':[2,7,32,66,85,86,95,99,100],
  'Jeu · tournée GPS':[48,67,79],
  'Jeu · déjà présent':[1,12,13,23,69,71],
  'Production · données ou adaptation':[11,21,41,42,52,56,61,68,81],
- 'Tests · géométrie et simulation':[3,10,15,24,25,26,33,34,35,43,46,47,49,57,65,83,84,87],
+ 'Tests · géométrie et simulation':[3,10,15,22,24,25,26,33,34,35,43,46,47,49,57,65,83,84,87],
  'Outils · construction et tests':[91,92,93,94]
 }).find(([,ids])=>ids.includes(n))?.[0]||'Sources uniquement'
 const q=document.querySelector('input'),sel=document.querySelector('select'),list=document.querySelector('main')
@@ -42,4 +45,5 @@ function render(){
  document.querySelector('#count').textContent=list.childElementCount+' / 99 dépôts'
 }
 q.oninput=sel.onchange=render;render()
+if(location.search==="?studio")import("./studio.jsx")
 </script></html>

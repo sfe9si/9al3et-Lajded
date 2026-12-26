@@ -12,7 +12,7 @@ def chapter(s):
  with wave.open(buf,'wb') as wav:
   wav.setparams((1,2,16000,0,'NONE',''))
   wav.writeframes(b''.join(struct.pack('<h',int(11500*math.sin(.42*i+.000052*i*i)*math.exp(-i/540))) for i in range(2400)))
- data=Path('lab/tour.js').read_text()+Path('tyres.js').read_text()+Path('atlas.js').read_text()+Path('district.js').read_text().replace('SERIAL_DATA',json.dumps(chapters,ensure_ascii=False)).replace('SIGNAL_DATA',base64.b64encode(buf.getvalue()).decode())
+ data=Path('lab/tour.js').read_text()+Path('tyres.js').read_text()+' D(-11,.50,13,.36,1,.32)\n D(-11,1.42,13.045,.71,.96,.51)\n'+Path('atlas.js').read_text()+Path('district.js').read_text().replace('LAST_CALL',Path('lab/last.js').read_text().replace('CALL_TREE',Path('lab/last.json').read_text()).replace('CALL_MODEL',Path('lab/phone.json').read_text())).replace('SERIAL_DATA',json.dumps(chapters,ensure_ascii=False)).replace('SIGNAL_DATA',base64.b64encode(buf.getvalue()).decode())
  def sub(a,b):
   nonlocal s
   assert s.count(a)==1,a
@@ -23,8 +23,8 @@ def chapter(s):
  sub('challenge.tick();sprint.tick();','challenge.tick();sprint.tick();district.tick();')
  sub('J.translate(V.x,V.z),J.rotate(-zg)','district.paint(J,R,v),J.translate(V.x,V.z),J.rotate(-zg)')
  sub('N2(PI("map"),!1)}let F2','district.hud(),N2(PI("map"),!1)}let F2')
- sub('if(y==="local")return quartierUI','if(["serial","gps","streetlife","notes"].includes(y))return district.menu(y,J,L);if(y==="local")return quartierUI')
- sub('L("Fil du quartier · courses"', 'L("Le négatif • Enquête",()=>JB("serial")),L("GPS • Destinations",()=>JB("gps")),L("Comptoir • Affaires",()=>JB("streetlife")),L("Fil du quartier · courses"')
+ sub('if(y==="local")return quartierUI','if(["call","serial","gps","streetlife","notes"].includes(y))return district.menu(y,J,L);if(y==="local")return quartierUI')
+ sub('L("Fil du quartier · courses"', 'L("Le négatif • Enquête",()=>JB("serial")),L("Dernier appel • آخر مكالمة",()=>JB("call")),L("GPS • Destinations",()=>JB("gps")),L("Comptoir • Affaires",()=>JB("streetlife")),L("Fil du quartier · courses"')
  sub('if(y==="e"&&proche())','if(y==="e"&&district.available())return JB("serial");if(y==="e"&&proche())')
  sub('tick:M2,challenge,sprint','tick:M2,challenge,sprint,district')
  sub('let speed=ped.wait>0?0:', 'ped.panic=Math.max(0,(ped.panic||0)-A);let speed=ped.panic?3.85:ped.wait>0?0:')

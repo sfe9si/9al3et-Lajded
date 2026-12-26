@@ -16,3 +16,5 @@ after-*.jpg
 before-*.jpg
 lab/checkouts/
 lab/dist/
+studio-test.jpg
+lab/phone*.glb

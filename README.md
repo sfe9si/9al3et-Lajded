@@ -154,6 +154,22 @@ The offline bundle now uses XState for tour transitions, KDBush for checkpoint p
     npm test
     npm run dev
 
-Use Node 24. The local Vite dashboard searches 99 pinned source trees, excluding item 5. It separates existing integrations, new gameplay, offline tools, tests and 59 references with no integration. The snapshot records root folders, selected build files and license filenames. It is neither a license audit nor a list of exact shipping versions. The npm lock, existing submodules and third-party notices govern actual versions. To inspect a source folder without installing an engine, run python checkout.py 1 --folder examples from lab. Add --plan for a dry run. Each ID uses a new ignored folder and requires GitHub network access. No upstream build scripts run automatically.
+Use Node 24. The local Vite dashboard searches 99 pinned source trees, excluding item 5. It separates existing integrations, new gameplay, offline tools, tests and 44 references with no integration. The snapshot records root folders, selected build files and license filenames. It is neither a license audit nor a list of exact shipping versions. The npm lock, existing submodules and third-party notices govern actual versions. To inspect a source folder without installing an engine, run python checkout.py 1 --folder examples from lab. Add --plan for a dry run. Each ID uses a new ignored folder and requires GitHub network access. No upstream build scripts run automatically.
 
 From the project root, python lab/export.py refreshes the 111 × 111 obstacle sample and eight paths from the current HTML. Run python lab/tour_test.py with the same Chromium settings as verify.py. It taps the GPS menu and teleports between stops to verify order constraints and a single payout. Vitest compares path distances, tests cancellation and expiry, generates an in-memory sidewalk glTF, samples synthetic terrain, and compares free fall between two engines. The projection test uses a synthetic origin and does not establish geographic accuracy. Babylon and PlayCanvas only supply vector math in the tests. No second renderer is loaded by the game.
+
+## Dernier appel • آخر مكالمة
+
+À pied en mode libre, appuie sur P, puis sur **Dernier appel** et **Suivre le GPS**. Rejoins la cabine rouge de la place des Affiches et rouvre la mission dans le téléphone à chaque arrêt. Change la langue des dialogues avec **تونسي**. Les quatre chemins mènent à trois fins, avec une prime unique de 32 DT. La progression est enregistrée aux choix. Reprends le guidage depuis le téléphone après rechargement. Les dialogues sont écrits, sans enregistrement vocal ni chanson.
+
+![Studio de la cabine et carte de test](lab/studio.jpg)
+
+The lab now accounts for 55 of 99 sources across existing code, adaptations, tooling and tests. The other 44 are references only. From lab run npm ci --legacy-peer-deps --ignore-scripts and npm run dev, then open the studio link. The separate viewer uses local GPU lookup data, camera controls, bloom, adjustable shaders and a Leaflet map in local coordinates. Its counter measures the viewer alone. The map uses the captured test grid and is not a real street survey.
+
+To rebuild the original prop and dialogue in lab, run the following commands.
+
+    blender -b -t 2 -P phone.py
+    node bake.mjs
+    npm test
+
+Blender 4.3 exports phone.glb. The Node build encodes and decodes Draco geometry and generates phone.json. The portable compressed copy is cabine.glb. inkjs compiles last.ink and i18next validates both sets of lines in lines.json before exporting last.json. The standalone game reads baked data only. From the project root run python base.py and python lab/call_test.py. The test moves the character directly to each stop and checks branches and payout. The standalone tour also locks quick travel during its timer. To test the lab viewer, build with npx vite build inside lab and serve dist on 127.0.0.1 port 8014, then run lab/studio_test.py from the root.

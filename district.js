@@ -13,7 +13,7 @@ const district=(()=>{
      const pos=mC(),path=atlas.path(pos.x,pos.z,x,z);
      if(!path.length){Fe();return ag('Point inaccessible depuis cette zone')}
      places[8]=['Repère libre',...path.at(-1)];
-     redirect(8);tick();Fe();ag('Repère GPS ajouté');
+     call.cancel();redirect(8);tick();Fe();ag('Repère GPS ajouté');
    }
  }
  const decisions=[
@@ -121,7 +121,7 @@ const district=(()=>{
  }
  function hud(){
    const id=goal();
-   if(id>=0)PI('task').innerHTML+='<br><span style="color:#6dffe2">'+(tour.active()?'Tournée '+(tour.count+1)+'/4 • '+tour.seconds+' s • ':s.active?'Dossier '+(s.step+1)+'/60 · ':'GPS · ')+places[id][0]+' · '+Math.round(dist(id))+' m'+(s.remaining>0?' · '+Math.ceil(s.remaining)+' s':'')+'</span>';
+   if(id>=0)PI('task').innerHTML+='<br><span style="color:#6dffe2">'+(tour.active()?'Tournée '+(tour.count+1)+'/4 • '+tour.seconds+' s • ':s.active?'Dossier '+(s.step+1)+'/60 · ':call.active?'Dernier appel · ':'GPS · ')+places[id][0]+' · '+Math.round(dist(id))+' m'+(s.remaining>0?' · '+Math.ceil(s.remaining)+' s':'')+'</span>';
    if(s.heat)PI('task').innerHTML+='<br><b style="color:#ff8e73">Recherche • '+Math.ceil(s.heat)+' s</b>';
  }
  const available=()=>s.active&&goal()>=0&&dist(goal())<3.6&&!uA&&!fleet.flight&&!fleet.duel;
@@ -139,9 +139,11 @@ const district=(()=>{
    }
    JB('serial');ag('Dossier • +'+reward+' DT')
  }
+ LAST_CALL
  function menu(page,J,L){
    J.className='story';
    function title(k,h,p){J.innerHTML='<small>'+k+'</small><h1>'+h+'</h1><p>'+p+'</p>'}
+   if(page==='call')return call.open(J,L);
    if(page==='serial'){
      const item=episode(),act=Math.floor(s.step/10);
      if(!item){title('LE NÉGATIF • 60/60',s.ending,s.epilogue)}
@@ -150,7 +152,7 @@ const district=(()=>{
        const last=act>0&&s.step%10===0?answers[act-1][s.choices[act-1]]+' ':'';
        title('LE NÉGATIF • '+(s.step+1)+'/60 • '+chapters[act].name,name,last+(available()?story:'Rejoins '+places[id][0]+' à pied pour examiner la piste.')+(s.remaining>0?' • '+Math.ceil(s.remaining)+' s':''));
        if(!s.active)L(s.step%10===6?'Course • 55 s':'Suivre la piste',()=>{
-         if(tour.active()||s.heat||sprint.active||challenge.running||fleet.duel||fleet.flight)return ag('Termine ton activité en cours');s.active=true;s.remaining=s.step%10===6?55:0;redirect(-1);oi();tick();if(available())JB('serial')
+         if(tour.active()||s.heat||sprint.active||challenge.running||fleet.duel||fleet.flight)return ag('Termine ton activité en cours');call.cancel();s.active=true;s.remaining=s.step%10===6?55:0;redirect(-1);oi();tick();if(available())JB('serial')
        });
        else{
          if(available()){
@@ -182,10 +184,10 @@ const district=(()=>{
          if(uA||s.heat||sprint.active||challenge.running||fleet.duel||fleet.flight)return ag('Reviens à pied en mode libre');
          const p=mC();
          if(!tour.start(p.x,p.z))return ag('Rejoins le quartier de Bab Diwan');
-         redirect(tour.next);tick();ag('Suis les quatre repères turquoise à pied')
+         call.cancel();redirect(tour.next);tick();ag('Suis les quatre repères turquoise à pied')
        });
-       places.forEach(([name],i)=>L(name+' · '+Math.round(dist(i))+' m',()=>{redirect(i);tick();ag(line.length?'Trajet calculé':'Hors zone GPS')}));
-       L('Effacer le trajet',()=>redirect(-1))
+       places.forEach(([name],i)=>L(name+' · '+Math.round(dist(i))+' m',()=>{call.cancel();redirect(i);tick();ag(line.length?'Trajet calculé':'Hors zone GPS')}));
+       L('Effacer le trajet',()=>{call.cancel();redirect(-1)})
      }
    }else{
      const i=places.slice(0,4).findIndex((_,k)=>dist(k)<4.5);
@@ -208,5 +210,5 @@ const district=(()=>{
    }
    L('Retour au jeu',()=>{})
  }
- return {tour,menu,tick,hud,paint,available,places,atlas,choose,get locked(){return s.heat>0||s.remaining>0}};
+ return {tour,menu,tick,hud,paint,available,places,atlas,choose,get locked(){return tour.active()||s.heat>0||s.remaining>0}};
 })();

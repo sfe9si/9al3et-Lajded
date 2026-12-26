@@ -107,3 +107,17 @@ test('Cannon and Rapier gravity agree over half a second',async()=>{
  expect(Math.abs(ball.position.y-other.translation().y)).toBeLessThan(.04)
  r.free()
 })
+test('walkable sidewalk through the Recast JS bridge',async()=>{
+ const {init,NavMeshQuery}=await import('recast-navigation')
+ const {generateSoloNavMesh}=await import('recast-navigation/generators')
+ await init()
+ const {default:lanes}=await import('../sidewalks.json')
+ const [a,b,c,d]=lanes[0].lane
+ const {success,navMesh}=generateSoloNavMesh([c,0,a,d,0,a,d,0,b,c,0,b],[0,2,1,0,3,2],{cs:.2,ch:.1,walkableRadius:2})
+ expect(success).toBe(true)
+ const query=new NavMeshQuery(navMesh)
+ const {path}=query.computePath({x:-10,y:0,z:32},{x:12,y:0,z:32})
+ expect(path.length).toBeGreaterThanOrEqual(2)
+ expect(path.at(-1).x).toBeCloseTo(12)
+ query.destroy();navMesh.destroy()
+})
