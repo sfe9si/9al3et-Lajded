@@ -59,6 +59,8 @@ sub('L("Essayer la Thyna S21",()=>fx.select())','L("Essayer la Thyna S21",()=>fx
 sub('if(duel&&["p","escape","i"]','if(duel&&["p","escape","i"]')
 sub('window.test={fx,streets,og,fleet,tick:M2','window.test={fx,streets,og,fleet,tick:M2,challenge,sprint')
 sub('L("Essayer la Thyna S21",()=>fx.select())','L("Essayer la Thyna S21",()=>fx.select()),L(sprint.label,()=>sprint.start()),L(challenge.running?"Quitter le défi":"Défi • 10 caisses",()=>challenge.start())')
+from chapter import chapter
+s=chapter(s)
 packed=pack(s)
 assert unpack(packed)==s
 s=packed

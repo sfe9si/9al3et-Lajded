@@ -1,5 +1,17 @@
 # 9al3et Lajded • Cinéma
 
+## Le négatif • Bab Diwan
+From free play use P or the touch phone. Select **Le négatif • Enquête** and **Suivre la piste**. Follow the turquoise line, then use E or Agir on foot at the marker. The six chapters of ten short scenes include six timed legs, six clue questions, six decisions and three endings. The cases and names are fictional. The original story remains available separately.
+
+- **GPS • Destinations** provides eight local stops. Use M and select a free point on the map to place a pin. The 2 m pedestrian grid samples fixed cuboids from the game. It ignores moving obstacles and can miss narrow gaps. This update adds no new real-world road survey. Distances in the HUD are straight-line estimates.
+- **Comptoir • Affaires** works on foot by one of the four shops. Ownership costs 85 DT. Collect 4 DT per owned shop per 90 simulated seconds in this menu. A fictional till robbery pays 14 DT and starts a pursuit by one foot officer. Nearby witnesses scatter and extend the pursuit. Capture costs up to 22 DT. The cooldown affects the till interaction. Normal clothing and tuning menus remain separate.
+- **G** opens the fleet. Sakiet Cargo and Thyna Service share a long van chassis. Mahres V6 drives the rear axle and Jebli RX powers both axles. A simulated speed loss of at least 8 m/s in a single impact can puncture one tyre. At rest, P → Dépannage returns the car to Bab Diwan and replaces the tyre for 6 DT. The existing workshop repair also restores tyres.
+- **Build** uses Python 3 and the existing offline pipeline. chapter.py imports serial.txt, atlas.js, district.js, fleetplus.js and tyres.js. Yuka steers the officer and Howler plays a generated notification sound. The local minified builds and corresponding MIT licenses come from https://github.com/Mugen87/yuka and https://github.com/goldfire/howler.js.
+
+### District checks
+Use the Chromium setup below. Run python verify.py, python vehicles_test.py and python gps_test.py separately in fresh profiles. verify.py moves the test character directly to objectives and checks the narrative branches, ownership and pursuit. It does not walk all routes. vehicles_test.py checks powered axles under acceleration and calls the damage handler with a synthetic impact before requesting roadside assistance. gps_test.py uses touch input to place a pin and accept the investigation.
+
+
 Open 9al3et-Lajded-Cinema.html directly in a recent browser with WebGL2, WebAssembly, DecompressionStream and blob module imports. The HTML contains the compressed game script and runtime data. No network request to an external service is needed. The standalone file includes its assets, game code, Three.js and Rapier. If local files are restricted, serve its directory with python -m http.server 8000 --bind 127.0.0.1 and open http://127.0.0.1:8000/9al3et-Lajded-Cinema.html. Append #lite to load the older Three.js WebGPU renderer with WebGL fallback and skip the custom WebGL effects.
 
 ## Sprint • Bab Diwan
