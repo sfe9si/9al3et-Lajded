@@ -173,3 +173,14 @@ To rebuild the original prop and dialogue in lab, run the following commands.
     npm test
 
 Blender 4.3 exports phone.glb. The Node build encodes and decodes Draco geometry and generates phone.json. The portable compressed copy is cabine.glb. inkjs compiles last.ink and i18next validates both sets of lines in lines.json before exporting last.json. The standalone game reads baked data only. From the project root run python base.py and python lab/call_test.py. The test moves the character directly to each stop and checks branches and payout. The standalone tour also locks quick travel during its timer. To test the lab viewer, build with npx vite build inside lab and serve dist on 127.0.0.1 port 8014, then run lab/studio_test.py from the root.
+
+### Blender MCP • Last call
+
+Open lab/cabine.blend in Blender to edit the joined model. The twelve key legends, display text, speaker vents and fasteners are geometry. For repeatable generation from lab, use Blender 4.3 on PATH and an isolated Python environment with blender-mcp 1.5.5 and mcp 1.29.0.
+
+    python mcp_phone.py
+    node bake.mjs
+    cd ..
+    python base.py
+
+The MCP client starts a temporary Blender background process and the blender_mcp.server stdio server with telemetry disabled. The custom loopback adapter mcp_headless.py accepts scene queries and only the two local passes of phone.py in sequence. It exits after the connection closes. This process does not connect to a desktop session. The equivalent direct Blender script still works. Regeneration overwrites cabine.blend and phone.glb, so save manual edits under a separate name. Copy phone.drc.glb to cabine.glb when refreshing the distribution model.

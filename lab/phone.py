@@ -27,9 +27,30 @@ part(dark,.05,-.209,1.09,.16,.019,.023)
 for i in range(10):
  a=math.pi*(i+.5)/10
  part(dark,-.07-.10*math.cos(a),-.25,1.12-.26*math.sin(a),.014,.014,.032+.055*abs(math.cos(a)),0,-math.atan2(.10*math.sin(a),.26*math.cos(a)))
+# MCP detail pass
+def legend(label,x,y,z,size,material):
+ b.ops.object.text_add(location=(x,y,z),rotation=(math.pi/2,0,0))
+ t=b.context.object.data
+ t.body=label;t.align_x='CENTER';t.align_y='CENTER'
+ t.size=size;t.extrude=.00045;t.resolution_u=3
+ t.materials.append(material)
+ b.ops.object.convert(target='MESH')
+for i,digit in enumerate('123456789*0#'):
+ legend(digit,.055+(i%3-1)*.071,-.237,1.41-i//3*.063,.031,metal)
+legend('SFAX   07',.066,-.242,1.56,.047,dark)
+for i in range(5):
+ part(dark,.213,-.204,1.36-.019*i,.047,.009,.007,.002)
+for x in (-.24,.24):
+ for h in (1.055,1.665):
+  b.ops.mesh.primitive_cylinder_add(vertices=12,radius=.009,depth=.005,location=(x,-.203,h),rotation=(math.pi/2,0,0))
+  b.context.object.data.materials.append(dark)
+  part(metal,x,-.206,h,.011,.001,.002,0,.45)
 for o in list(b.context.scene.objects):
  b.context.view_layer.objects.active=o
  for mod in list(o.modifiers):b.ops.object.modifier_apply(modifier=mod.name)
 b.ops.object.select_all(action='SELECT');b.ops.object.join()
 b.ops.object.transform_apply(location=True,rotation=True,scale=True)
+b.context.object.name='Bab Diwan - Dernier appel'
+b.context.preferences.filepaths.save_version=0
+b.ops.wm.save_as_mainfile(filepath=os.path.abspath('cabine.blend'),compress=True)
 b.ops.export_scene.gltf(filepath=os.path.abspath('phone.glb'),export_format='GLB',export_texcoords=False)
