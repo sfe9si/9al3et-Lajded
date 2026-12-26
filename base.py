@@ -1,4 +1,9 @@
 from pathlib import Path
+import json,base64
+scan=json.loads(Path('scan.json').read_text())
+scan[:4]=json.loads(Path('stone.json').read_text())
+wet=Path('wet.b64').read_text().strip()
+assert len(base64.b64decode(wet,validate=True))==192*192
 s=next(Path('.').glob('*GI.html')).read_text()
 def sub(a,b):
  global s
@@ -19,7 +24,7 @@ cut('for(let j of og){let sA=j.model.root;', '(t0(Ag(mC().x)','streets.walk();')
 sub('function M2(){if(fleet.tick())return;', 'function M2(){if(fleet.tick())return;fx.spring();')
 sub('["Nour E","Électrique",1620,4800,47,1.01,1.02,.95]', '["Nour E","Électrique",1620,4800,47,1.01,1.02,.95],["Thyna S21","Fastback",1450,4400,53,1.04,1.07,.88]')
 sub('if(id===14){part(white','if(id===20)detail(part);if(id===14){part(white')
-sub('function R2(y){location.hash',Path('street.js').read_text()+Path('fx.js').read_text().replace('SCAN_DATA',Path('scan.json').read_text()).replace('POST_FRAGMENT',Path('post.glsl').read_text())+'function R2(y){location.hash')
+sub('function R2(y){location.hash',Path('street.js').read_text()+Path('fx.js').read_text().replace('SCAN_DATA',json.dumps(scan,separators=(',',':'))).replace('WET_MASK',wet).replace('POST_FRAGMENT',Path('post.glsl').read_text())+'function R2(y){location.hash')
 sub('fleet.render(),Tg.render(gI,Ne)','fleet.render(),fx.render(R)')
 sub('window.test={fleet,tick','window.test={fx,streets,og,fleet,tick')
 sub('side:Dg,roughness:.79','side:Dg,name:"palm-leaves",roughness:.79')

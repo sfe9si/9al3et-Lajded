@@ -1,4 +1,4 @@
-uniform sampler2D frame,depthTex,wave;
+uniform sampler2D frame,depthTex,wave,basins;
 uniform mat4 invVP,vp,prev;
 uniform vec3 eye,autoPos;
 uniform vec4 movers[33];
@@ -79,7 +79,9 @@ void main(){
   }
  }
  if(rainFx>.01&&abs(p.y-.022)<.052&&range<66.&&norm.y>.55){
-  float pool=smoothstep(.39,.63,noise2(p.xz*.41)+.16*noise2(p.xz*1.05));
+  // Rotate the second sample to break up repetition on long streets.
+  float basin=.73*texture2D(basins,p.xz/19.2).r+.27*texture2D(basins,mat2(.8,.6,-.6,.8)*p.xz/7.4).r;
+  float pool=smoothstep(.61,.76,basin+.16*rainFx);
   vec2 q=p.xz*.143,dd=vec2(1./96.,0.);
   vec2 slope=vec2(texture2D(wave,q+dd).r-texture2D(wave,q-dd).r,texture2D(wave,q+dd.yx).r-texture2D(wave,q-dd.yx).r);
   vec3 wetN=normalize(vec3(slope.x*.21,1.,slope.y*.21));

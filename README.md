@@ -34,3 +34,16 @@ python play.py 9al3et-Lajded-Cinema.html
 ```
 
 The simulation check samples spacing and sidewalk bounds along the local circuit. The browser check selects the car, drives, and switches between rain and night using touch controls and keyboard input.
+
+## Asphalt and stone preprocessing
+The Cinema build includes two offline processing steps. The generated data is tracked, so normal builds still require only Python. To regenerate after changing the scan or the noise settings, run these commands from the repository root on Linux with Node 22+ and g++.
+
+```sh
+node optimize.mjs
+g++ -O2 -std=c++17 -fwrapv wet.cpp -o /tmp/lajded-wet
+/tmp/lajded-wet | base64 -w0 > wet.b64
+python base.py
+```
+
+- [FastNoiseLite](https://github.com/Auburn/FastNoiseLite) generates a seamless 192 × 192 depression map. Select **Crépuscule • pluie** in the phone menu to see the changing wet areas. The shader uses two world-space samples, rainfall and the ripple field. This changes the rendered reflections only. The MIT notice is in FastNoiseLite.h.
+- [meshoptimizer](https://github.com/zeux/meshoptimizer) reorders indices and vertices of the scanned boulder. The script checks oriented triangles including normals and UVs before writing stone.json. On the included asset, a simulated 16-entry LRU vertex cache misses 17,392 times versus 47,619 before reordering. This is a model-level diagnostic, not an FPS benchmark. See meshoptimizer-LICENSE.md.

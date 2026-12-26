@@ -129,7 +129,13 @@ const fx=await (async()=>{
   }
  }
  let objects=[...w2.map(k=>k.model),...og.map(k=>k.model.root)],movers=objects.map(()=>new V.Vector4()),motion=objects.map(()=>new V.Vector3()),old=objects.map(()=>new V.Vector3());
- const un={frame:target.texture,depthTex:target.depthTexture,wave,invVP:inv,vp,prev,eye:Ne.position,autoPos:JA.position,movers,motion,pixel:new V.Vector2(),carAxis:new V.Vector2(),clockFx:0,rainFx:0,lightFx:1,shutter:0,showCar:1};
+ const basins=new V.DataTexture(Uint8Array.from(atob('WET_MASK'),c=>c.charCodeAt(0)),192,192,V.RedFormat);
+ basins.wrapS=basins.wrapT=V.RepeatWrapping;
+ basins.magFilter=V.LinearFilter;
+ basins.minFilter=V.LinearMipmapLinearFilter;
+ basins.generateMipmaps=true;
+ basins.needsUpdate=true;
+ const un={basins,frame:target.texture,depthTex:target.depthTexture,wave,invVP:inv,vp,prev,eye:Ne.position,autoPos:JA.position,movers,motion,pixel:new V.Vector2(),carAxis:new V.Vector2(),clockFx:0,rainFx:0,lightFx:1,shutter:0,showCar:1};
  const uniforms=Object.fromEntries(Object.entries(un).map(([k,v])=>[k,{value:v}]));
  const quad=new V.FullScreenQuad(new V.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,vertexShader:'varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`POST_FRAGMENT`}));
  let first=true,lastAspect=0,wet=IA.rain?1:0;
