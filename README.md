@@ -184,3 +184,19 @@ Open lab/cabine.blend in Blender to edit the joined model. The twelve key legend
     python base.py
 
 The MCP client starts a temporary Blender background process and the blender_mcp.server stdio server with telemetry disabled. The custom loopback adapter mcp_headless.py accepts scene queries and only the two local passes of phone.py in sequence. It exits after the connection closes. This process does not connect to a desktop session. The equivalent direct Blender script still works. Regeneration overwrites cabine.blend and phone.glb, so save manual edits under a separate name. Copy phone.drc.glb to cabine.glb when refreshing the distribution model.
+
+## Blender MCP • City kit
+
+The 28 named meshes in [city.blend](lab/city.blend) cover multiple parts of the world. This is a library laid out for editing. The game places the pieces dynamically. Existing bodies, rigs, building shells and simulation remain in use.
+
+- Street and shops use awnings, plants, fruit, registers, tool drawers, railings, benches, posts, gate lanterns and drains. Close buildings use roof shades, balcony panels and condensers according to the plot seed.
+- Pedestrians carry buckles and some wear scarves. The player has a backpack accessory. Traffic uses grilles and mirrors. The garage adds wheel details, mirrors, pickup tools, bike exhausts, aircraft vents, skid supports and jet pods. The runway has windsocks and hangar louvres.
+- Other details include crate straps, sprint timing equipment and cosmetic trim. The windsocks and vents are static. The mirrors are decorative and do not render rear views. Accessories inherit parent motion and collision shapes. Benches use seat and backrest colliders. Pots and front bollards have separate static colliders.
+
+From lab run `python mcp_phone.py --city` in the same MCP environment as the phone. This overwrites city.blend and city.json. Make permanent procedural edits in city.py. Changes made only in the Blender UI do not propagate back into the JSON. The adapter accepts the six local city passes or the original two phone passes. Run `python base.py` from the root to package the result offline. The shared geometries in lab/city.js use vertex colours. Repeating static meshes use the existing instancing and distance tiers. Integration hooks are in lab/world.py and nav.js.
+
+Run `python lab/city_test.py` from the root to exercise the garage menu and check parent attachments. Counts include meshes on hidden parents. Run `python city_views.py` to render the following fixed views from the HTML in Chromium. These views are game captures, not offline Blender renders.
+
+![Shops](lab/shops.jpg)
+![Bab Diwan](lab/gate.jpg)
+![Boulevard](lab/boulevard.jpg)

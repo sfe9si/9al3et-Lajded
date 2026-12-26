@@ -63,6 +63,8 @@ sub('V=uA?fleet.bike?5.6:7.8:5.3;if(JC)','lag=optics.update(R),V=uA?(fleet.bike?
 sub('L("Carte",()=>JB("map"))','L("Carte",()=>JB("map")),L(IA.staticLens?"Caméra • Fixe":"Caméra • Vitesse",()=>{IA.staticLens=!IA.staticLens;oi()}),L(IA.rawGrade?"Couleur • Neutre":"Couleur • Sfax",()=>{IA.rawGrade=!IA.rawGrade;oi()})')
 from chapter import chapter
 s=chapter(s)
+from lab.world import world
+s=world(s)
 packed=pack(s)
 assert unpack(packed)==s
 s=packed

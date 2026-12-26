@@ -1,7 +1,9 @@
-"""Local Blender background adapter. Only accepts the two fixed phone.py passes."""
+"""Local Blender background adapter. Only accepts the fixed passes from the chosen project file."""
 import bpy, socket, json, sys
 from pathlib import Path
-parts=Path('phone.py').read_text().split('# MCP detail pass')
+job=sys.argv[-2]
+if job not in ('phone.py','city.py'):raise ValueError(job)
+parts=Path(job).read_text().split('# MCP detail pass')
 scope={}
 stage=0
 def scene():
@@ -12,7 +14,7 @@ def command(msg):
  if msg['type']=='get_scene_info':return scene()
  if msg['type']=='execute_code' and stage<len(parts) and msg['params']['code']==parts[stage]:
   # Only run the local file contents, never supplied socket code.
-  exec(compile(parts[stage],'phone.py','exec'),scope)
+  exec(compile(parts[stage],job,'exec'),scope)
   stage+=1
   return {'result':str(scene())}
  raise ValueError('Unsupported operation')

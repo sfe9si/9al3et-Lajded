@@ -33,16 +33,9 @@ function furniture(pave){
    const y=j?.079:0;
    for(const [x,z] of route.benches){
      const side=z<route.lane[0]+1?-1:1;
-     for(let k=-1;k<=1;k++){
-       pave(0x996441,x,y+.46,z+k*.16,1.91,.057,.14);
-       pave(0xa6744c,x,y+.64+k*.104,z+side*.263,1.91,.087,.052);
-     }
-     for(let d of [-.74,.74]){
-       pave(0x34413f,x+d,y+.226,z,.086,.45,.39);
-       pave(0x34413f,x+d,y+.56,z+.3*side,.06,.51,.06);
-     }
+     kit.batch(pave,'bench',x,y,z,side<0?0:Math.PI);
      D(x,y+.235,z,1.93,.47,.56);
-     D(x,y+.627,z+.27*side,1.93,.33,.085);
+     D(x,y+.627,z+.27*side,1.93,.52,.085);
    }
  }
 }
