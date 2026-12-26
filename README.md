@@ -2,6 +2,11 @@
 
 Open 9al3et-Lajded-Cinema.html directly in a recent browser with WebGL2, WebAssembly, DecompressionStream and blob module imports. The HTML contains the compressed game script and runtime data. No network request to an external service is needed. The standalone file includes its assets, game code, Three.js and Rapier. If local files are restricted, serve its directory with python -m http.server 8000 --bind 127.0.0.1 and open http://127.0.0.1:8000/9al3et-Lajded-Cinema.html. Append #lite to load the older Three.js WebGPU renderer with WebGL fallback and skip the custom WebGL effects.
 
+## Sprint • Bab Diwan
+Stop on land and choose **Sprint • Bab Diwan** in the phone (P). You start in the Thyna. Accelerate to begin the clock. Steer through the six gates in order within 40 seconds of simulation time. Each missed gate adds three seconds to the final time. The car centre determines whether the gate counts. Four or five gates pay 15 DT, all six pay 25 DT. The best successful adjusted time appears in the phone and is saved with the wallet in local storage. Exit the car or choose **Abandonner le sprint** to cancel.
+
+Run `python sprint_test.py` with the Chromium setup below. It tests the phone button, a straight drive that misses four gates, a complete slalom using steering inputs, persistence on reload and cancellation. The race is a short fictional event in the Bab Diwan zone.
+
 ## Défi • 10 caisses
 Enter **Explorer librement**. At a stop, open **P** or the touch menu, choose **Défi • 10 caisses** and wait for the Thyna. Enter it with E or the interaction button. Drive straight through the stack. Move at least eight crates horizontally by more than 68 cm in 20 seconds. The timer starts on entry. Exit via the phone or leave the car. A round ends automatically after results.
 

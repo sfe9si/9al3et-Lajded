@@ -64,6 +64,7 @@ const challenge=(()=>{
  }
  async function start(){
    if(loading)return;
+   if(sprint.active)return ag('Termine le sprint avant ce défi');
    if(active||waiting){stop();ag('Défi terminé');return}
    if(fleet.flight||Math.abs(Hg)>1.6)return ag('Arrête-toi au sol avant le défi');
    loading=true;ag('Préparation du défi…');
@@ -108,5 +109,5 @@ const challenge=(()=>{
    ctx.update(Math.min(4,dt*60));ctx.draw();
    tail-=dt;if(tail<=0)overlay.hidden=true;
  }
- return {start,stop,tick,draw,get running(){return active||waiting},get score(){return score},get events(){return events}};
+ return {start,stop,tick,draw,get loading(){return loading},get running(){return active||waiting},get score(){return score},get events(){return events}};
 })();
