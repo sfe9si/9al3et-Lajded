@@ -200,3 +200,15 @@ Run `python lab/city_test.py` from the root to exercise the garage menu and chec
 ![Shops](lab/shops.jpg)
 ![Bab Diwan](lab/gate.jpg)
 ![Boulevard](lab/boulevard.jpg)
+
+## 12 000 passants • Bab Diwan
+
+Ouvrir **P → Passants • 12 000** pour choisir un groupe de 1 à 500. Chaque groupe affecte 24 personnages aux agents du boulevard. La visibilité suit toujours l’heure du jeu. Le choix est sauvegardé. « Modèles classiques » restaure les passants précédents. Le héros et les personnages des missions gardent leurs modèles.
+
+![Six exported pedestrians in Three.js](population/characters.jpg)
+
+These are stylized adult pedestrian variants for mid-distance rendering. They share a procedural base, a 16-joint skeleton, a walk cycle and a wardrobe. The files use vertex colors and 3,028–3,804 triangles each. They have no facial rig, finger animation, scanned textures or bespoke likenesses. The same person generator runs in the HTML and in the exporter. Three.js binds the skin at runtime. The game uses its street steering and adapts the gait to agent speed. The previous pedestrian meshes stay available as an option.
+
+From population, run `node export.mjs models` to regenerate the complete set of GLBs in 24 folders of 500, with index.csv and NOTICE.txt. To export just one group, supply an inclusive ID interval, e.g. `node export.mjs sample 1 24`. This selects files by sequential ID. In the game, zero-based slot j of group g uses ID 1 + (((g - 1) × 24 + j) × 499 mod 12000) to mix profiles. The exporter rejects duplicate position arrays. The game needs no external asset folder. From the project root, rebuild with python base.py and test with python population/test.py. From population, python preview.py models loads six exported files with GLTFLoader to produce the preview.
+
+The original meshes use small MIT-licensed functions from Humanoit for morph targets, surface normals and skin palette interpolation. See population/NOTICE.txt. No upstream character data or third-party models are included.

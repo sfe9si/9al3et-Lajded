@@ -65,7 +65,12 @@ from chapter import chapter
 s=chapter(s)
 from lab.world import world
 s=world(s)
+crowd=Path('population/crowd.js').read_text().replace('HUMANOIT_SOURCE',Path('population/humanoit.js').read_text()).replace('PERSON_SOURCE',Path('population/person.js').read_text())
+sub('const streets=(()=>{',crowd+'\nconst streets=(()=>{')
+sub('window.test={fx,streets','window.test={fx,streets,residents')
+sub('L("Carte",()=>JB("map"))','L("Carte",()=>JB("map")),L("Passants • 12 000",()=>JB("residents"))')
+sub('if(["call","serial","gps"', 'if(y==="residents")return residents.menu(J,L);if(["call","serial","gps"')
 packed=pack(s)
 assert unpack(packed)==s
 s=packed
-Path('./9al3et-Lajded-Cinema.html').write_text(s+'\n<!-- '+(Path('THIRD_PARTY.txt').read_text()+'\n'+Path('lab/licenses.txt').read_text()).replace('--','- -')+' -->\n<!-- Boulder 01, Poly Haven, CC0. https://polyhaven.com/a/boulder_01 | Three.js MIT, CSM, FullScreenQuad -->')
+Path('./9al3et-Lajded-Cinema.html').write_text(s+'\n<!-- '+(Path('THIRD_PARTY.txt').read_text()+'\n'+Path('lab/licenses.txt').read_text()+'\n'+Path('population/NOTICE.txt').read_text()).replace('--','- -')+' -->\n<!-- Boulder 01, Poly Haven, CC0. https://polyhaven.com/a/boulder_01 | Three.js MIT, CSM, FullScreenQuad -->')
