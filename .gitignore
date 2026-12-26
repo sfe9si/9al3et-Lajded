@@ -1,0 +1,6 @@
+node_modules/
+__pycache__/
+qa.html
+plots.json
+actual.jpg
+.venv/

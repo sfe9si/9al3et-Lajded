@@ -18,3 +18,19 @@ To regenerate vendor.out run npm ci then npx esbuild vendor.js --bundle --minify
 ## Verification and attribution
 qa.py checks traffic, walkways and car selection. play.py uses the normal game menu. They require Playwright Chromium. The screenshots use a test camera, a fixed weather state and hidden HUD. No image generation.
 Boulder 01, Poly Haven, https://polyhaven.com/a/boulder_01, CC0. Geometry simplified and images converted to WebP for the palm beds. Previous textures also credit Poly Haven. OpenStreetMap contributors, ODbL https://www.openstreetmap.org/copyright. See the HTML for Three.js MIT and Rapier Apache-2.0 notices. CSM and FullScreenQuad are Three.js addons.
+
+## Night drive
+In free exploration, open the phone (P or touch menu) and choose **Nuit • phares**. This sets clear weather, advances the clock to 22:00 and switches on the headlights. Use L to toggle them or select **Midi • soleil** for noon with headlights off.
+
+## Run the checks
+From the project root, use Python 3 with Playwright. For an existing Chromium binary, set CHROMIUM to its absolute path instead of running the browser installation step.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python base.py
+python qa.py 9al3et-Lajded-Cinema.html
+python play.py 9al3et-Lajded-Cinema.html
+```
+
+The simulation check samples spacing and sidewalk bounds along the local circuit. The browser check selects the car, drives, and switches between rain and night using touch controls and keyboard input.
