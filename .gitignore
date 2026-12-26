@@ -4,3 +4,9 @@ qa.html
 plots.json
 actual.jpg
 .venv/
+
+test-stacks.jpg
+jolt.mjs
+effekseer.js
+effekseer.wasm
+ring.efk

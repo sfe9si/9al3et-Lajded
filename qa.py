@@ -1,9 +1,10 @@
+from compress import unpack
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import sys,json
 file=Path(sys.argv[1])
-s=file.read_text().replace('window.test={fx,streets,og,fleet,tick','window.test={get keys(){return DI},l2,render:R2,cam:Ne,move:(x,z,angle,pitch)=>{CI.setTranslation(sI(x,1,z),true);zg=angle;FB=pitch},oA,fx,streets,og,fleet,tick')
+s=unpack(file.read_text()).replace('window.test={fx,streets,og,fleet,tick','window.test={get keys(){return DI},l2,render:R2,cam:Ne,move:(x,z,angle,pitch)=>{CI.setTranslation(sI(x,1,z),true);zg=angle;FB=pitch},oA,fx,streets,og,fleet,tick')
 Path('qa.html').write_text(s)
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'), args=['--no-sandbox','--enable-unsafe-swiftshader'])

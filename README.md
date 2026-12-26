@@ -1,6 +1,11 @@
 # 9al3et Lajded • Cinéma
 
-Open 9al3et-Lajded-Cinema.html directly in a browser with WebGL2. The standalone file includes its assets, game code, Three.js and Rapier. If local files are restricted, serve its directory with python -m http.server 8000 --bind 127.0.0.1 and open http://127.0.0.1:8000/9al3et-Lajded-Cinema.html. Append #lite to load the older Three.js WebGPU renderer with WebGL fallback and skip the custom WebGL effects.
+Open 9al3et-Lajded-Cinema.html directly in a recent browser with WebGL2, WebAssembly, DecompressionStream and blob module imports. The HTML contains the compressed game script and runtime data. No network request to an external service is needed. The standalone file includes its assets, game code, Three.js and Rapier. If local files are restricted, serve its directory with python -m http.server 8000 --bind 127.0.0.1 and open http://127.0.0.1:8000/9al3et-Lajded-Cinema.html. Append #lite to load the older Three.js WebGPU renderer with WebGL fallback and skip the custom WebGL effects.
+
+## Défi • 10 caisses
+Enter **Explorer librement**. At a stop, open **P** or the touch menu, choose **Défi • 10 caisses** and wait for the Thyna. Enter it with E or the interaction button. Drive straight through the stack. Move at least eight crates horizontally by more than 68 cm in 20 seconds. The timer starts on entry. Exit via the phone or leave the car. A round ends automatically after results.
+
+The single-threaded Jolt WebAssembly build runs the ten dynamic boxes against one another, a local floor and a kinematic copy of the car. Rapier retains authority over traffic, vehicle and player. Coupling is one-way, so the lightweight props cannot push the car. The crate simulation is scoped to the event and does not include city walls. Effekseer WebGL plays up to three ring emitters on impact, using a separate overlay without scene depth. Both modules initialize on first use and are reused. This mode uses a second WebGL context. The score is local to the round.
 
 ## Try it
 Choose Explorer librement. Open P or the touch menu. Essayer la Thyna S21 places the new car at Bab Diwan. E enters, F exits, WASD/ZQSD drives, drag to look and L controls lights. G opens the vehicle selector. Choose Crépuscule • pluie for sunset rain or Midi • soleil for daylight. K switches the post-processing pass on/off. J switches the indirect light approximation. These changes preserve the underlying game, including the prologue, deliveries, aircraft and Dernier Convoi. The car is a new fictional variant sharing the existing chassis.
@@ -51,7 +56,7 @@ python base.py
 ## Nine upstream projects
 The HTML remains offline. Git submodules under upstream/ are optional reference checkouts. To inspect one project, run e.g. `git submodule update --init upstream/JoltPhysics`. Downloading all nine can be large. The Python build needs none of those checkouts.
 
-FastNoiseLite and meshoptimizer are used in the offline asset tools above. For the other seven, this version ports individual routines to JS and GLSL. See THIRD_PARTY.txt for file paths, modifications and licenses. Run `node motion.test.cjs` for focused numerical checks, then use the Chromium checks above.
+FastNoiseLite and meshoptimizer are used in the offline asset tools above. The table below records the initial ports. The next sections and challenge description cover the additional native and WebAssembly integrations. See THIRD_PARTY.txt for file paths, modifications and licenses. Run `node motion.test.cjs` for focused numerical checks, then use the Chromium checks above.
 
 | Project | Live use | Scope |
 |---|---|---|
@@ -87,3 +92,25 @@ python play.py 9al3et-Lajded-Cinema.html
 ```
 
 The QA run samples 4,600 traffic and pedestrian updates. It then enters the Thyna, drives and turns under rain for 108 steps and checks displacement, engine force and per-wheel friction. Use the normal phone menu to try the rainy dusk preset. The simulation test runs in a temporary instrumented copy of the game.
+
+## Native character pose bake
+The game samples 13 speed bins × 32 phases × four joint channels. gait.cpp defines three original poses per phase, calls the real ozz BlendingJob on batched quaternions and exports local X rotations. stride.js interpolates the resulting table while the torso follows the procedural gait. This is not a replacement for a full skeleton or motion capture.
+
+```sh
+git submodule update --init upstream/ozz-animation
+sh gait.sh
+python base.py
+python challenge_test.py
+python touch_test.py
+```
+
+The challenge test runs fixed simulation ticks in Chromium and counts Jolt displacements and successful effect handles. The touch test enters free play, taps the challenge menu, enters the car, captures a test frame and quits. These tests do not certify physical mobile devices or frame rates.
+
+## Repacking optional WebAssembly inputs
+runtimes.json includes losslessly compressed vendor files. For a normal build leave it untouched. To regenerate it, obtain the following exact files from the revisions linked in THIRD_PARTY.txt and place them next to pack.py.
+
+- JoltPhysics.js, js/jolt-physics.wasm-compat.js saved as jolt.mjs
+- EffekseerForWebGL, docs/effekseer.js and docs/effekseer.wasm saved under their original names
+- EffekseerForWebGL, docs/Resources/Simple_Ring_Shape1.efk saved as ring.efk
+
+Run `python pack.py`, which checks the Git blob IDs, then `python base.py`. The pinned WebAssembly builds have their own upstream revisions distinct from the native reference submodules. The final classic game script is gzip packaged by compress.py and checked for a byte-identical round trip. The licenses are in THIRD_PARTY.txt and in the HTML.
