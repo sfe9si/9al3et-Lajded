@@ -1,0 +1,176 @@
+const fx=await (async()=>{
+ const V=VFX;
+ const scan=SCAN_DATA;
+ const geom=new iI;
+ for(let [j,name] of ['position','normal','uv','index'].entries()){
+   const raw=Uint8Array.from(atob(scan[j]),v=>v.charCodeAt(0)).buffer;
+   if(j===3)geom.setIndex(Array.from(new Uint16Array(raw)));else geom.setAttribute(name,new qI(new Float32Array(raw),j===2?2:3))
+ }
+ const stone=await S(scan[4],scan[5],1);
+ for(let [xx,zz,sz] of [[-10.58,10.96,.41],[11.52,10.65,.49],[21.36,19.42,.46],[-32.51,18,.39]]){
+ a(gI,geom,stone,xx,.079,zz,sz,sz,sz).rotation.y=xx;D(xx,.15,zz,.42,.3,.48)
+ }
+ const select=()=>{if(uA&&Math.abs(Hg)>1.6)return ag("Arrête-toi avant de changer");fleet.selectCar();ag("Thyna S21 · E pour monter")};
+ // Damped sprung body moves independently from the controller's wheel contact transforms.
+ let lastSpeed=0,pitch=0,pitchRate=0,roll=0,rollRate=0,bob=0,bobRate=0,oldLift=0;
+ function spring(){
+  let change=Me((Hg-lastSpeed)/A,-10,10);lastSpeed=Hg;
+  let lift=0;for(let i=0;i<4;i++)lift+=ZI.wheelSuspensionLength(i)*.25;
+  let impulse=Me((lift-oldLift)*22,-.6,.6);oldLift=lift;
+  pitchRate+=((.006*change-pitch)*104-pitchRate*14)*A;
+  rollRate+=((Me(-r0*Hg*Hg*.0035,-.104,.104)-roll)*108-rollRate*13)*A;
+  bobRate+=(-bob*152-bobRate*14)*A+impulse*.33;
+  pitch+=pitchRate*A;roll+=rollRate*A;bob=Me(bob+bobRate*A,-.074,.074)
+ }
+ function pose(unwind=false){
+  if(fleet.bike)return;
+  const rot=new Jg().setFromAxisAngle(sI(1,0,0),pitch).multiply(new Jg().setFromAxisAngle(sI(0,0,1),roll));
+  if(unwind)rot.invert();
+  for(let part of JA.children)if(!Ig.includes(part)){
+   let lift=bob-(fleet.fastback?.108:0);if(unwind)part.position.y-=lift;
+   part.position.applyQuaternion(rot);part.quaternion.premultiply(rot);
+   if(!unwind)part.position.y+=lift
+  }
+ }
+ if(liteMode)return {spring,select,active:false,render(){pose();Tg.render(gI,Ne);pose(true)},toggle(){ag("Mode WebGPU léger")}};
+ let enabled=true,night=0;
+ const sun=new V.Vector3(),lamp={value:0},daylight={value:1},clock={value:0};
+ const csm=new V.CSM({camera:Ne,parent:gI,maxFar:142,cascades:3,mode:'practical',shadowMapSize:innerWidth<720?512:1024,lightDirection:new V.Vector3(-1,-1,-1).normalize(),shadowBias:-.00032,lightIntensity:3.8,lightMargin:60});
+ I.visible=false;Tg.shadowMap.type=V.PCFShadowMap;
+ for(let l of csm.lights){l.shadow.normalBias=.036;l.shadow.radius=1.55}
+ const lit=new Set(),custom=new WeakMap();
+ function setup(mat){
+  if(!mat||!mat.isMeshStandardMaterial||lit.has(mat))return;
+  lit.add(mat);csm.setupMaterial(mat);
+  const base=mat.onBeforeCompile;
+  let kind=mat===_I?'paint':mat===u||mat===DA||mat===w||mat===G?'pom':mat.name==='palm-leaves'?'leaves':mat.name==='litWindow'?'window':mat.name==='litSign'?'sign':'base';
+  if(kind==='base')return;
+  mat.customProgramCacheKey=()=>kind;
+  mat.onBeforeCompile=function(sh){
+   base(sh);Object.assign(sh.uniforms,{nightGlow:lamp,sunDir:{value:sun},skyPower:daylight});
+   let fs='uniform float nightGlow,skyPower;uniform vec3 sunDir;\n'+sh.fragmentShader;
+   if(kind==='paint'){
+    sh.vertexShader='varying vec3 pigment;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npigment=position;');
+    fs='varying vec3 pigment;\n'+fs.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+     vec3 cell=floor(pigment*285.);
+     float fleck=fract(sin(dot(cell,vec3(12.9,77.7,15.3)))*43758.5);
+     float mask=smoothstep(.813,.985,fleck)*(1.-smoothstep(3.,12.,length(vViewPosition)));
+     diffuseColor.rgb+=mask*vec3(.042,.059,.074);
+     roughnessFactor=mix(roughnessFactor,.14,mask);`);
+   }
+   if(kind==='pom')fs=fs.replace('#include <map_fragment>',`
+    vec2 uvp=vMapUv;
+    if(length(vViewPosition)<24.){
+     vec3 vv=normalize(vViewPosition);
+     vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
+     vec2 tx=dFdx(vMapUv),ty=dFdy(vMapUv);
+     float det=tx.x*ty.y-ty.x*tx.y;
+     vec3 tanX=normalize((dx*ty.y-dy*tx.y)*sign(det)+vec3(1.e-12));
+     vec3 tanY=normalize((dy*tx.x-dx*ty.x)*sign(det)+vec3(1.e-12));
+     vec2 stepUV=vec2(dot(vv,tanX),dot(vv,tanY))*.00097*(1.-smoothstep(10.,24.,length(vViewPosition)))/max(.24,abs(dot(vv,vNormal)));
+     float layer=0.;
+     for(int k=0;k<10;k++){
+      float height=clamp(1.-dot(texture2D(map,uvp).rgb,vec3(.6,1.2,.2)),.08,.97);
+      if(layer>height){uvp+=stepUV*clamp((layer-height)*10.,0.,1.);break;}
+      uvp-=stepUV;layer+=.1;
+     }
+    }
+    diffuseColor*=texture2D(map,uvp);`);
+   if(kind==='leaves')fs=fs.replace('#include <opaque_fragment>',`vec3 lightView=(viewMatrix*vec4(sunDir,0.)).xyz;
+    float through=pow(max(0.,dot(-normalize(vViewPosition),lightView)),2.);
+    outgoingLight+=skyPower*diffuseColor.rgb*vec3(1.42,1.78,.51)*(.09+through*1.75)*(.45+.55*abs(dot(normal,lightView)));
+    #include <opaque_fragment>`);
+   if(kind==='window'||kind==='sign'){
+     sh.vertexShader='varying float warm;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+     warm=1.;
+     #ifdef USE_INSTANCING
+     warm=step(.4,fract(sin(dot(instanceMatrix[3].xyz,vec3(16.82,7.53,11.2)))*21373.));
+     #endif`);
+     fs='varying float warm;\n'+fs.replace('#include <opaque_fragment>',(kind==='window'?'outgoingLight+=warm*nightGlow*vec3(2.85,1.28,.44)*(.045+diffuseColor.rgb);':'outgoingLight+=nightGlow*diffuseColor.rgb*1.72;')+'\n#include <opaque_fragment>');
+   }
+   sh.fragmentShader=fs;
+  }
+ }
+ _I.clearcoat=1;_I.clearcoatRoughness=.083;_I.roughness=.29;_I.metalness=.54;_I.envMapIntensity=2.05;
+ const lensCanvas=document.createElement('canvas');lensCanvas.width=128;lensCanvas.height=32;
+ const ll=lensCanvas.getContext('2d');ll.fillStyle='#430300';ll.fillRect(0,0,128,32);
+ for(let j=0;j<12;j++){ll.fillStyle='#fff0d9';ll.fillRect(5+j*10,6,7,6);ll.fillRect(5+j*10,18,7,7)}
+ const lens=new ki(lensCanvas);lens.colorSpace=GI;
+ const tailGlow=new aI({color:0xaa1210,emissive:0xff1404,emissiveMap:lens});
+ for(let sign of [-1,1])a(JA,t,tailGlow,sign*.575,.25,2.11,.42,.085,1);
+ const tails=JA.children.slice(-2);
+ const lamps=[];
+ for(let [j,item] of w2.entries()){
+  const rear=new aI({color:0xad1917,emissive:0xff1506,emissiveMap:lens}),front=new aI({color:0xffedce,emissive:0xffe7bb});
+  lamps.push({rear,front});
+  for(let side of [-1,1]){
+   n(item.model,rear,.575*side,.66,2.04,.52,.118,.056);n(item.model,front,.575*side,.665,-2.04,.52,.118,.056);
+   n(item.model,metalTrim(),.819*side,1.04,.41,.043,.61,1.4);n(item.model,0x394652,.813*side,1.04,-.63,.05,.61,.55)
+  }
+ }
+ function metalTrim(){return 0x243440}
+ const target=new V.WebGLRenderTarget(1,1,{type:Tg.extensions.has('EXT_color_buffer_float')?V.HalfFloatType:V.UnsignedByteType,depthTexture:new V.DepthTexture(1,1)});
+ const size=new V.Vector2(),vp=new V.Matrix4(),prev=vp.clone(),inv=vp.clone();
+ let ripple=new Float32Array(9216),prior=ripple.slice(),waveData=new Uint8Array(9216).fill(128);
+ const wave=new V.DataTexture(waveData,96,96,V.RedFormat);
+ wave.wrapS=wave.wrapT=V.RepeatWrapping;wave.magFilter=wave.minFilter=V.LinearFilter;wave.needsUpdate=true;
+ let accum=0;
+ function rain(dt){
+  accum+=dt;
+  while(accum>1/30){
+   accum-=1/30;
+   for(let i=0;i<5;i++)ripple[Math.floor(Math.random()*9216)]=Math.random()-.8;
+   for(let i=0;i<9216;i++){
+    let sum=ripple[i%96===95?i-95:i+1]+ripple[i%96===0?i+95:i-1]+ripple[(i+96)%9216]+ripple[(i+9120)%9216];
+    prior[i]=((.45*sum+.2*ripple[i])-prior[i])*.972;
+    waveData[i]=Me(128+260*prior[i],0,255)
+   }
+   let temp=prior;prior=ripple;ripple=temp;wave.needsUpdate=true
+  }
+ }
+ let objects=[...w2.map(k=>k.model),...og.map(k=>k.model.root)],movers=objects.map(()=>new V.Vector4()),motion=objects.map(()=>new V.Vector3()),old=objects.map(()=>new V.Vector3());
+ const un={frame:target.texture,depthTex:target.depthTexture,wave,invVP:inv,vp,prev,eye:Ne.position,autoPos:JA.position,movers,motion,pixel:new V.Vector2(),carAxis:new V.Vector2(),clockFx:0,rainFx:0,lightFx:1,shutter:0,showCar:1};
+ const uniforms=Object.fromEntries(Object.entries(un).map(([k,v])=>[k,{value:v}]));
+ const quad=new V.FullScreenQuad(new V.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,vertexShader:'varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`POST_FRAGMENT`}));
+ let first=true,lastAspect=0,wet=IA.rain?1:0;
+ function render(dt){
+  let hour=IA.time,elev=Math.sin((hour-6)*Math.PI/12),day=Me((elev+.12)*1.34,0,1);
+  const dusk=Math.exp(-Math.pow(elev/.235,2)),angle=(hour-6)*Math.PI/12;
+  night=1-Me((elev+.12)/.39,0,1);lamp.value=night;daylight.value=day;
+  sun.set(Math.cos(angle),Math.max(.068,elev*.83),.36).normalize();
+  csm.lightDirection.copy(sun).negate();
+  for(let l of csm.lights){
+   l.color.set(0xfff0db).lerp(new V.Color(0xff9151),dusk);
+   l.intensity=day*(IA.rain?.68:3.24)
+  }
+  const sky=new V.Color(0x141d43).lerp(new V.Color(0x884980),Math.exp(-Math.pow((elev+.11)/.13,2))).lerp(new V.Color(0xff9460),dusk*.88).lerp(new V.Color(0xfffaf4),day*(1-dusk));
+  if(IA.rain)sky.multiplyScalar(.62);
+  K.material.color.copy(sky);gI.fog.color.lerp(sky,.39);g.color.set(0xabbcff).lerp(new V.Color(0xffecd6),day);
+  g.intensity=.42+day*.78;gI.environmentIntensity=.095+day*.42;
+  _I.envMapIntensity=.57+day*2.45;
+  Wo.emissiveIntensity=.7+night*2.7;
+  tailGlow.emissiveIntensity=.32+night*3+(DI[" "]||DI.s&&Hg>0?2:0);
+  tails.forEach(o=>{o.visible=!fleet.bike;o.position.z=Ig[2].position.z/1.32*2.112});
+  lamps.forEach(({front,rear},j)=>{rear.emissiveIntensity=.2+night*2.9+(w2[j].speed<2?1:0);front.emissiveIntensity=night*2.35});
+  Ne.updateMatrixWorld();if(lastAspect!==Ne.aspect){csm.updateFrustums();lastAspect=Ne.aspect;first=true}
+  csm.update();gI.traverseVisible(obj=>{if(obj.material)setup(obj.material)});
+  pose();
+  if(!enabled){Tg.render(gI,Ne);pose(true);first=true;return}
+  Tg.getDrawingBufferSize(size);target.setSize(size.x,size.y);
+  un.pixel.set(1/size.x,1/size.y);un.carAxis.set(Math.sin($o()),Math.cos($o()));
+  uniforms.showCar.value=JA.visible?1:0;
+  vp.multiplyMatrices(Ne.projectionMatrix,Ne.matrixWorldInverse);inv.copy(vp).invert();
+  if(first)prev.copy(vp);
+  objects.forEach((obj,j)=>{
+   let p=obj.position;
+   movers[j].set(p.x,p.y+(j<9?.67:.94),p.z,!obj.visible?0:j<9?4.85:.96);
+   motion[j].subVectors(p,old[j]);old[j].copy(p)
+  });
+  wet=Me(wet+dt*(IA.rain?.65:-.32),0,1);if(wet>0)rain(dt);
+  uniforms.rainFx.value=wet;uniforms.lightFx.value=day;uniforms.clockFx.value=u2;
+  uniforms.shutter.value=first?0:Me(.016/Math.max(.001,dt),.15,.95);
+  Tg.setRenderTarget(target);Tg.render(gI,Ne);Tg.setRenderTarget(null);quad.render(Tg);
+  pose(true);first=false;prev.copy(vp)
+ }
+ return {render,spring,select,get active(){return enabled},toggle(){enabled=!enabled;ag(enabled?'Cinéma':'Simple')}}
+})();

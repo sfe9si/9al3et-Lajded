@@ -1,0 +1,100 @@
+uniform sampler2D frame,depthTex,wave;
+uniform mat4 invVP,vp,prev;
+uniform vec3 eye,autoPos;
+uniform vec4 movers[33];
+uniform vec3 motion[33];
+uniform vec2 pixel,carAxis;
+uniform float clockFx,rainFx,lightFx,shutter,showCar;
+varying vec2 coord;
+float h12(vec2 p){return fract(sin(dot(p,vec2(37.17,73.53)))*18473.191);}
+float noise2(vec2 p){vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);return mix(mix(h12(a),h12(a+vec2(1,0)),b.x),mix(h12(a+vec2(0,1)),h12(a+1.),b.x),b.y);}
+vec3 point(vec2 uv){
+ vec4 p=invVP*vec4(uv*2.-1.,texture2D(depthTex,uv).r*2.-1.,1.);return p.xyz/p.w;
+}
+vec2 projectPt(mat4 m,vec3 p){vec4 q=m*vec4(p,1);return .5+.5*q.xy/max(.001,q.w);}
+float edge(vec2 q){vec2 t=min(q,1.-q);return smoothstep(0.,.074,min(t.x,t.y));}
+bool car(vec3 p){
+ vec3 d=p-autoPos;return showCar>.5&&abs(dot(d.xz,carAxis))<2.4&&abs(dot(d.xz,vec2(carAxis.y,-carAxis.x)))<1.08&&abs(d.y-.25)<.93;
+}
+vec4 trace(vec3 pos,vec3 dir,float rough){
+ float t=.16;
+ for(int i=0;i<30;i++){
+  vec3 q=pos+dir*t;vec4 projected=vp*vec4(q,1.);
+  if(projected.w<=0.)break;
+  vec2 uv=.5+.5*projected.xy/projected.w;if(edge(uv)<.01)break;
+  vec3 hit=point(uv);float gap=length(q-eye)-length(hit-eye);
+  if(gap>=0.&&gap<.29+t*.17&&hit.y>.10){
+   vec2 dx=pixel*(.18+rough*min(11.,t*1.1));
+   vec3 c=texture2D(frame,uv).rgb*.4;
+   c+=.15*(texture2D(frame,uv+dx).rgb+texture2D(frame,uv-dx).rgb+texture2D(frame,uv+vec2(dx.x,-dx.y)).rgb+texture2D(frame,uv+vec2(-dx.x,dx.y)).rgb);
+   return vec4(c,edge(uv)*(1.-smoothstep(21.,46.,t)));
+  }
+  t=t*1.143+.097;
+ }
+ return vec4(0.);
+}
+float smoke(vec3 dir,float farClip,vec3 origin,float radius){
+ vec3 off=eye-origin;float mid=-dot(off,dir);
+ if(mid<0.||mid>farClip+radius||length(off+dir*mid)>radius)return 0.;
+ float density=0.;
+ for(int i=0;i<14;i++){
+  float dist=mid+radius*(float(i)/7.-1.);if(dist>farClip||dist<0.)continue;
+  vec3 q=(off+dir*dist)/radius;
+  float y=q.y+.9;
+  q.x-=.18*y+.065*sin(y*6.+clockFx*2.);
+  float profile=1.-smoothstep(.03,.21+.19*y,length(q.xz));
+  vec2 uv=q.xz*3.7+vec2(q.y*1.6,q.y*3.-clockFx*.86);
+  float turb=.68*noise2(uv)+.32*noise2(2.6*uv+.3*clockFx);
+  density+=profile*smoothstep(0.,.33,y)*(1.-smoothstep(.44,1.84,y))*smoothstep(.2,.78,turb);
+ }
+ return 1.-exp(-density*.235);
+}
+void main(){
+ vec3 p=point(coord);vec3 eyeVec=p-eye;float range=length(eyeVec);vec3 ray=normalize(eyeVec);
+ vec3 norm=normalize(cross(dFdx(p),dFdy(p)));
+ bool own=car(p);
+ vec2 uv=coord;
+ if(!own&&lightFx>.63&&rainFx<.1&&ray.y<.09&&range>12.){
+  float heat=(noise2(vec2(uv.x*122.,uv.y*85.-clockFx*4.))-.5)*smoothstep(12.,55.,range)*(1.-smoothstep(.012,.083,abs(ray.y+.016)));
+  uv+=heat*vec2(.002,.005);
+ }
+ vec3 color=texture2D(frame,uv).rgb;
+ if(!own&&shutter>.01){
+  vec3 old=p;
+  if(p.y<2.6&&p.y>.045&&range<88.){
+   for(int j=0;j<33;j++){
+    vec3 delta=p-movers[j].xyz;
+    if(dot(delta,delta)<movers[j].w){old-=motion[j];break;}
+   }
+  }
+  vec2 dv=(projectPt(prev,old)-coord)*shutter;
+  float lengthUV=length(dv);dv*=min(1.,.046/max(.00001,lengthUV));
+  if(lengthUV>.00075){
+   float den=1.;
+   for(int k=1;k<=6;k++){
+    vec2 loc=uv+dv*(float(k)/6.-.5);vec3 nearPt=point(loc);
+    if(!car(nearPt)&&abs(length(nearPt-eye)-range)<max(1.3,range*.25)){color+=texture2D(frame,loc).rgb;den+=1.;}
+   }
+   color/=den;
+  }
+ }
+ if(rainFx>.01&&abs(p.y-.022)<.052&&range<66.&&norm.y>.55){
+  float pool=smoothstep(.39,.63,noise2(p.xz*.41)+.16*noise2(p.xz*1.05));
+  vec2 q=p.xz*.143,dd=vec2(1./96.,0.);
+  vec2 slope=vec2(texture2D(wave,q+dd).r-texture2D(wave,q-dd).r,texture2D(wave,q+dd.yx).r-texture2D(wave,q-dd.yx).r);
+  vec3 wetN=normalize(vec3(slope.x*.21,1.,slope.y*.21));
+  float rough=mix(.87,.06,pool);
+  vec4 res=trace(p+vec3(0,.06,0),reflect(ray,wetN),rough);
+  vec3 sky=mix(vec3(.08,.104,.182),vec3(.46,.54,.58),lightFx);
+  float f=.22+.67*pow(1.-abs(ray.y),3.);
+  color=mix(color,mix(sky,res.rgb,res.a),rainFx*f*(.49+.51*pool)*edge(uv));
+ }else if(own&&range<15.&&p.y>.47){
+  vec4 r=trace(p+norm*.095,reflect(ray,norm),.1);
+  color+=r.rgb*r.a*.155*edge(uv);
+ }
+ float fogSmoke=smoke(ray,range,vec3(-11.96,2.32,4.77),1.62)+smoke(ray,range,vec3(-26.,4.92,22.),2.5);
+ color=mix(color,vec3(.73,.73,.705)*(.21+.79*lightFx),min(.8,fogSmoke));
+ gl_FragColor=vec4(color,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+}

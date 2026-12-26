@@ -1,0 +1,47 @@
+from pathlib import Path
+s=next(Path('.').glob('*GI.html')).read_text()
+def sub(a,b):
+ global s
+ assert s.count(a)==1,(a,s.count(a))
+ s=s.replace(a,b)
+def cut(a,b,s2):
+ global s
+ k=s.index(a);s=s[:k]+s2+s[s.index(b,k):]
+vendor=Path('vendor.out').read_text().replace('</script','<\\/script')
+sub('<script>', '<script>') if s.count('<script>')==1 else None
+k=s.index('<script>');s=s[:k]+'<script>'+vendor+'</script>'+s[k:]
+sub('Tg=new Ar({antialias:!0})','liteMode=location.hash==="#lite",Tg=liteMode?new Ar({antialias:!0}):new VFX.WebGLRenderer({antialias:true,powerPreference:"high-performance"})')
+sub('wg.init(),Tg.init()', 'wg.init(),Tg.init?.()')
+sub('length:12},(y,R)=>({model:aC','length:24},(y,R)=>({model:aC')
+sub('let w2=[];for(let y=0;y<3;y++){let R=c(gI),J=[16761642,16249832,5531510][y]','let w2=[];for(let y=0;y<9;y++){let R=c(gI),J=[16761642,16249832,5531510,0x732a32,0x35454e,0xc2bec1,0xb6150d,0x69736f,0xf6be12][y]')
+cut('for(let j of w2){let sA=[[-16','e.step();let tA=Ag(Hg','streets.drive();')
+cut('for(let j of og){let sA=j.model.root;', '(t0(Ag(mC().x)','streets.walk();')
+sub('function M2(){if(fleet.tick())return;', 'function M2(){if(fleet.tick())return;fx.spring();')
+sub('["Nour E","Électrique",1620,4800,47,1.01,1.02,.95]', '["Nour E","Électrique",1620,4800,47,1.01,1.02,.95],["Thyna S21","Fastback",1450,4400,53,1.04,1.07,.88]')
+sub('if(id===14){part(white','if(id===20)detail(part);if(id===14){part(white')
+sub('function R2(y){location.hash',Path('street.js').read_text()+Path('fx.js').read_text().replace('SCAN_DATA',Path('scan.json').read_text()).replace('POST_FRAGMENT',Path('post.glsl').read_text())+'function R2(y){location.hash')
+sub('fleet.render(),Tg.render(gI,Ne)','fleet.render(),fx.render(R)')
+sub('window.test={fleet,tick','window.test={fx,streets,og,fleet,tick')
+sub('side:Dg,roughness:.79','side:Dg,name:"palm-leaves",roughness:.79')
+sub('L("Carte",()=>JB("map"))','L("Carte",()=>JB("map")),L("Effets • "+(fx.active?"Cinéma":"Simple"),()=>fx.toggle()),L("Essayer la Thyna S21",()=>fx.select())')
+sub('if(y==="j")return quarters','if(y==="k")return fx.toggle();if(y==="j")return quarters')
+sub('return{key,tick,render,panel,get guards','return{key,tick,render,panel,get fastback(){return type===0&&idx===20},selectCar:()=>{if(flight)back();endDuel();uA=false;CI.setEnabled(true);Xo();land(0,20);weapon(-1);JC=0;zg=-.8;FB=.16},get guards')
+sub('sA.onclick=()=>{Fe(),j()}','sA.onclick=()=>{Fe(),j()}')
+sub('function land(k,id){','function land(k,id){')
+sub('Tg.setPixelRatio(NB(devicePixelRatio,[.72,1,1.6][KB]))','Tg.setPixelRatio(NB(devicePixelRatio,[.82,1,1.6][KB]))')
+sub('if(fleet.duel&&lo===30)','if(fleet.duel&&lo<35)')
+sub('fleet.duel&&lo===30?4.8','fleet.duel&&lo<35?4.8')
+sub('if(ride){ride.visible','if(ride){ride.visible') if 'if(ride){ride.visible' in s else None
+sub('l0.position.copy(J);','l0.material.size=.022;l0.position.copy(J);')
+
+sub('hand.visible=active;aim.hidden','hand.visible=active;aim.hidden')
+sub('function HA(y){','function HA(y){')
+sub('function sg(y,R,J,L,v,V,tA,BA)',Path('detail.js').read_text()+'function sg(y,R,J,L,v,V,tA,BA)')
+sub('function detail(part){','function detail(part){')
+sub('function HA(y){','function HA(y){')
+sub('function Q0(){Tg.setPixelRatio','function Q0(){Tg.setPixelRatio')
+sub('if(fleet.armed&&!uA','if(fleet.armed&&!uA')
+sub('const bounce=(()=>{','for(let windowMat of panes)windowMat.name="litWindow";for(let signMat of signs)signMat.name="litSign";const bounce=(()=>{')
+sub('L("Essayer la Thyna S21",()=>fx.select())','L("Essayer la Thyna S21",()=>fx.select()),L("Crépuscule • pluie",()=>{IA.rain=true;IA.time=18.32}),L("Midi • soleil",()=>{IA.rain=false;IA.time=12})')
+sub('if(duel&&["p","escape","i"]','if(duel&&["p","escape","i"]')
+Path('./9al3et-Lajded-Cinema.html').write_text(s+'\n<!-- Boulder 01, Poly Haven, CC0. https://polyhaven.com/a/boulder_01 | Three.js MIT, CSM, FullScreenQuad -->')
