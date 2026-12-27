@@ -38,7 +38,8 @@ func setup(id: int, origin: Vector3, target: Vector3, fraction: float, speed: fl
 	add_child(model)
 	animation = model.find_child("*AnimationPlayer*",true,false)
 	animation.get_animation("Walk").loop_mode = Animation.LOOP_LINEAR
-	animation.play("Walk")
+	retarget()
+	animation.play("Passage" if animation.has_animation("Passage") else "Walk")
 	animation.seek(fraction,true)
 	model.rotation.y = atan2(target.x-origin.x,target.z-origin.z)
 
@@ -70,4 +71,32 @@ func advance(dt: float):
 	stalled = stalled+dt if speed<0.12 else 0.0
 	if speed>0.06:
 		model.rotation.y = lerp_angle(model.rotation.y,atan2(travel.x,travel.z),minf(dt*12,1))
-	animation.speed_scale = speed/1.44
+	animation.speed_scale = speed/1.40
+
+# BoneDry sample times are normalized to a one-second stride.
+static var motion = JSON.parse_string(FileAccess.get_file_as_string("res://step.json"))
+
+func retarget():
+	var clip = animation.get_animation("Walk").duplicate()
+	var skeleton = model.find_child("*Skeleton3D*",true,false)
+	var count = 0
+	for foot in ["LeftFoot","RightFoot"]:
+		var track = clip.add_track(Animation.TYPE_ROTATION_3D)
+		clip.track_set_path(track,NodePath("Skeleton3D:"+foot))
+	for i in clip.get_track_count():
+		if clip.track_get_type(i)!=Animation.TYPE_ROTATION_3D:
+			continue
+		var joint = str(clip.track_get_path(i)).get_slice(":",1)
+		if not motion.has(joint):
+			continue
+		count += 1
+		while clip.track_get_key_count(i)>0:
+			clip.track_remove_key(i,0)
+		var rotations = motion[joint]
+		var neutral = skeleton.get_bone_rest(skeleton.find_bone(joint)).basis.get_rotation_quaternion()
+		for k in rotations.size():
+			clip.rotation_track_insert_key(i,k/30.0,neutral*Quaternion(Vector3.RIGHT,rotations[k]))
+	assert(count==10)
+	if count==10:
+		clip.loop_mode = Animation.LOOP_LINEAR
+		animation.get_animation_library("").add_animation("Passage",clip)

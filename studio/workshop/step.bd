@@ -1,0 +1,2 @@
+walker = biped_rig("BabDiwan", res=24)
+street = walker | animate(name="Passage",duration=1.0,fps=30,loop=true) | walk_cycle(speed=1.40,stride=1.40,step_height=0.075,bounce=0.025)

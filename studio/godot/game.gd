@@ -17,6 +17,7 @@ var marker = Label3D.new()
 var language = 0
 var paid = false
 var voice = AudioStreamPlayer.new()
+var tape = preload("res://tape.gd").new()
 var face = preload("res://face.gd").new()
 
 func data(file):
@@ -163,7 +164,17 @@ func _ready():
 	panel.custom_minimum_size.x = 740
 	panel.add_child(card)
 	card.add_child(face)
-	card.add_child(message)
+	var row = HBoxContainer.new()
+	card.add_child(row)
+	var detail = VBoxContainer.new()
+	row.add_child(detail)
+	detail.add_child(tape)
+	var hint = Label.new()
+	detail.add_child(hint)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.text = "3D  /  ↻"
+	row.add_child(message)
+	message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.add_theme_font_size_override("font_size",23)
 	card.hide()
@@ -322,8 +333,15 @@ func test():
 				assert(distance()<2.6)
 				interact()
 				assert(card.is_visible_in_tree())
+				assert(tape.preview.get_width()==140 and tape.cassette.get_child_count()>=7)
+				tape.pressed.emit()
+				assert(tape.inspecting)
+				tape._process(0.25)
+				assert(abs(tape.cassette.basis.x.z)>0.001)
 				choose(option)
+				assert(not tape.inspecting)
 			assert(current.id=="intro" and paid)
+	print("PASS cassette preview / 3D inspection / close")
 	print("PASS GPS / 4 paths / ground / phone")
 	get_tree().quit()
 
@@ -334,7 +352,7 @@ func check_contacts():
 	var saved = []
 	for npc in [a,b]:
 		saved.append([npc.position,npc.start,npc.end])
-		assert(npc.animation.is_playing() and npc.animation.has_animation("Walk"))
+		assert(npc.animation.is_playing() and npc.animation.current_animation=="Passage" and npc.animation.has_animation("Walk"))
 	a.position = Vector3(0,0,15)
 	await get_tree().physics_frame
 	for approach in [Vector3.FORWARD,Vector3.RIGHT]:

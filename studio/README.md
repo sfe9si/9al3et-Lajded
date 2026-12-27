@@ -45,3 +45,16 @@ Huit passants animés se déplacent dans la scène Godot. Depuis le départ, ava
 Les quatre fichiers people/*.bytes sont des GLB compressés avec gzip, produits depuis population/ avec `node export.mjs /tmp/pop 1 4` puis `gzip -nc` sur chaque GLB du lot 01. Voir population/NOTICE.txt pour la licence Humanoit.
 
 Depuis la racine, lancer `godot --headless --path studio/godot --fixed-fps 60 --quit-after 900 -- --test --touch --contacts`. Vérifier les trois lignes PASS et l'absence d'erreurs. Les contrôles portent sur les collisions de face et de côté, le recul, le contournement d'un joueur immobile, le croisement entre deux passants, les entrées tactiles et les trajets GPS.
+
+## La cassette de Rim et la marche des passants
+
+À la cabine, appuyer sur E ou toucher la main. Un clic sur la cassette dans le dialogue lance sa rotation en 3D. Un second clic revient à la vignette. La rotation s'arrête quand le dialogue se ferme.
+
+Les fichiers générés sont inclus. Aucun outil Rust requis pour jouer. Pour les reconstruire, utiliser les révisions de workshop/versions.txt des dépôts GitHub de wrong-nebula. Dans chaque dépôt, compiler avec `cargo build --locked --release -p NOM-cli --bin NOM` en remplaçant NOM par le nom du dépôt. Ajouter les quatre répertoires target/release au PATH, puis exécuter `sh workshop/bake.sh` depuis studio avec Python 3 et gzip.
+
+- [Sculta](https://github.com/wrong-nebula/sculta) construit les sept pièces de la cassette.
+- [Hullyeah](https://github.com/wrong-nebula/hullyeah) soude les sommets, corrige les normales et vérifie la fermeture des maillages. rim.bytes contient le GLB compressé avec gzip.
+- [Jolteon](https://github.com/wrong-nebula/jolteon) produit rim.png hors ligne par lancer de rayons sur CPU. Godot assure le rendu interactif.
+- [BoneDry](https://github.com/wrong-nebula/bonedry) génère le cycle de marche. stride.py adapte les trajectoires à dix articulations Humanoit en flexion et extension. Ce cycle est prévu pour un sol plat. L'animation Walk d'origine reste disponible.
+
+Le test avec --contacts vérifie aussi la lecture du nouveau cycle, la présence des pièces, le passage en vue 3D et son arrêt. Ces contrôles sans écran ne valident pas le rendu final sur téléphone.

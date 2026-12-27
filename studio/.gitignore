@@ -7,3 +7,6 @@ node_modules/
 
 godot/**/*.svg.import
 godot/**/*.gd.uid
+
+godot/rim.png.import
+godot/*.gd.uid
