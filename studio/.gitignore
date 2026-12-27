@@ -1,0 +1,6 @@
+godot/.godot/
+godot/*.wav
+godot/*.wav.import
+godot/face.json
+__pycache__/
+node_modules/
