@@ -37,3 +37,11 @@ Sur écran tactile en paysage, utiliser le joystick à gauche, glisser à droite
 
 - [Virtual Joystick Godot](https://github.com/MarcoFazioRandom/Virtual-Joystick-Godot/tree/b90891ee990881757105883677adbb619f4c319c) dans godot/vendor/stick.gd, licence MIT jointe. Adaptations pour éviter un conflit de nom, accepter les boutons tactiles via émulation souris, et ignorer les contacts quand le joystick fixe est masqué.
 - [Lucide](https://github.com/lucide-icons/lucide/tree/d12716834ef2abe45c351e72f023ab69b6738fe2) pour les cinq icônes SVG dans godot/vendor avec la licence et les attributions jointes.
+
+## Passants et collisions
+
+Huit passants animés se déplacent dans la scène Godot. Depuis le départ, avancer vers la cabine et observer les passants qui traversent entre la cabine et le joueur. Un passant peut dévier, contourner le joueur ou se retourner s'il reste bloqué. Les corps mobiles sont sur la couche 2. La carte calcule les itinéraires sur la seule couche 1 pour ne pas figer une personne sur le trajet. Les passants s'arrêtent pendant le dialogue et la consultation de la carte agrandie.
+
+Les quatre fichiers people/*.bytes sont des GLB compressés avec gzip, produits depuis population/ avec `node export.mjs /tmp/pop 1 4` puis `gzip -nc` sur chaque GLB du lot 01. Voir population/NOTICE.txt pour la licence Humanoit.
+
+Depuis la racine, lancer `godot --headless --path studio/godot --fixed-fps 60 --quit-after 900 -- --test --touch --contacts`. Vérifier les trois lignes PASS et l'absence d'erreurs. Les contrôles portent sur les collisions de face et de côté, le recul, le contournement d'un joueur immobile, le croisement entre deux passants, les entrées tactiles et les trajets GPS.

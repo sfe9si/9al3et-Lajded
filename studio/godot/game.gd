@@ -6,6 +6,8 @@ var places
 var story
 var current
 var nav = preload("res://navigator.gd").new()
+const Passer = preload("res://passer.gd")
+var crowd = []
 var player = CharacterBody3D.new()
 var camera = Camera3D.new()
 var hud = Label.new()
@@ -133,11 +135,17 @@ func _ready():
 	story = data("last")
 	current = story
 	add_child(player)
+	player.collision_mask = 3
 	hitbox(player,Vector3(0.6,1.8,0.6))
 	player.position = point(7)+Vector3(0,0.91,5)
 	player.add_child(camera)
 	camera.position.y = 0.7
 	build()
+	for route in [[1,-31,15,28,15,0.30,1.26],[2,39,15,-31,15,0.32,1.1],[3,-36,23,40,23,0.43,1.32],[4,35,10,-37,10,0.45,1.17],[2,-34,35,36,35,0.20,1.36],[4,39,23,-38,23,0.14,1.4],[1,24,5,24,19,0.6,1.2],[3,-20,19,-20,4,0.24,1.23]]:
+		var npc = Passer.new()
+		add_child(npc)
+		npc.setup(route[0],Vector3(route[1],0,route[2]),Vector3(route[3],0,route[4]),route[5],route[6])
+		crowd.append(npc)
 	add_child(marker)
 	marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	marker.modulate = Color("ffe171")
@@ -260,10 +268,16 @@ func _physics_process(dt):
 	move += Vector3(nav.stick.output.x,0,nav.stick.output.y)
 	player.velocity = player.basis*move.limit_length(1.0)*5.0+Vector3.DOWN*2
 	player.move_and_slide()
+	for npc in crowd:
+		npc.advance(dt)
 
 func test():
 	await get_tree().physics_frame
 	assert(player.test_move(player.transform,Vector3.DOWN))
+	if "--contacts" in OS.get_cmdline_user_args():
+		set_physics_process(false)
+		await check_contacts()
+		set_physics_process(true)
 	assert(player.test_move(player.transform,Vector3(0,0,-6)))
 	var start = player.position
 	var forward = InputEventKey.new()
@@ -312,3 +326,51 @@ func test():
 			assert(current.id=="intro" and paid)
 	print("PASS GPS / 4 paths / ground / phone")
 	get_tree().quit()
+
+func check_contacts():
+	var a = crowd[0]
+	var b = crowd[1]
+	var initial = player.position
+	var saved = []
+	for npc in [a,b]:
+		saved.append([npc.position,npc.start,npc.end])
+		assert(npc.animation.is_playing() and npc.animation.has_animation("Walk"))
+	a.position = Vector3(0,0,15)
+	await get_tree().physics_frame
+	for approach in [Vector3.FORWARD,Vector3.RIGHT]:
+		player.position = a.position+Vector3.UP*0.91-approach*2
+		var hit = player.move_and_collide(approach*4)
+		assert(hit and hit.get_collider()==a)
+		assert(absf((player.position-a.position).dot(approach)+0.64)<0.015)
+		assert(not player.move_and_collide(-approach))
+	player.position = Vector3(0,0.91,15)
+	a.start = Vector3(-3,0,15)
+	a.end = Vector3(3,0,15)
+	a.position = a.start
+	var dodged = false
+	for tick in 350:
+		await get_tree().physics_frame
+		a.advance(1.0/60)
+		assert(Vector2(a.position.x,a.position.z-15).length()>0.635)
+		dodged = dodged or a.avoid>0
+	assert(dodged and a.position.x>0.8)
+	player.position = initial
+	a.position = a.start
+	b.start = a.end
+	b.end = a.start
+	b.position = b.start
+	for tick in 350:
+		await get_tree().physics_frame
+		a.advance(1.0/60)
+		b.advance(1.0/60)
+		assert(a.position.distance_to(b.position)>0.675)
+	assert(a.position.x>b.position.x)
+	for i in 2:
+		var person = crowd[i]
+		person.position = saved[i][0]
+		person.start = saved[i][1]
+		person.end = saved[i][2]
+		person.avoid = 0
+		person.outbound = true
+	await get_tree().physics_frame
+	print("PASS front / side / retreat / NPC-player / NPC-NPC")

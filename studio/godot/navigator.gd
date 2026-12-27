@@ -87,6 +87,7 @@ func build_grid():
 	var q = PhysicsShapeQueryParameters3D.new()
 	q.shape = BoxShape3D.new()
 	q.shape.size = Vector3(1.5,1.72,1.5)
+	q.collision_mask = 1
 	q.exclude = [game.player.get_rid()]
 	for x in range(-48,49):
 		for z in range(-1,40):
