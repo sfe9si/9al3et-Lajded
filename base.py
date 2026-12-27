@@ -70,6 +70,8 @@ sub('const streets=(()=>{',crowd+'\nconst streets=(()=>{')
 sub('window.test={fx,streets','window.test={fx,streets,residents')
 sub('L("Carte",()=>JB("map"))','L("Carte",()=>JB("map")),L("Passants • 12 000",()=>JB("residents"))')
 sub('if(["call","serial","gps"', 'if(y==="residents")return residents.menu(J,L);if(["call","serial","gps"')
+from motors.install import install
+s=install(s)
 packed=pack(s)
 assert unpack(packed)==s
 s=packed
