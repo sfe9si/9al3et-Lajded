@@ -1,0 +1,10 @@
+import json
+exec(open('verify.py').read().split('result=p.evaluate')[0])
+expected=set(json.load(open('souk/district.json')))
+counts=p.evaluate('''()=>{const result={};for(const [x,z] of [[0,20],[0,-80],[85,-80],[-110,50],[150,150]]){test.loadBlock(x,z);for(const [k,v] of Object.entries(test.kit.report()))result[k]=Math.max(result[k]||0,v)}return result}''')
+print({name:counts.get(name,0) for name in sorted(expected)})
+print('missing', expected - counts.keys())
+print('models loaded',len(expected & counts.keys()))
+b.close()
+pw.stop()
+assert not errors and all(counts.get(name,0)>0 for name in expected)

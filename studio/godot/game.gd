@@ -71,7 +71,10 @@ func point(i):
 
 func build():
 	var city = data("city")
-	for key in ["awning","awningRed","bench","agave","oranges","post","lantern","toolbox"]:
+	city.merge(data("../souk/district"))
+	for key in ["awning","awningRed","bench","agave","oranges","post","lantern","toolbox",
+		"collector","waterTank","dish","ventRoof","aerial","shutterjade","shutterblue",
+		"shutterclay","sash","lampPost","table","coffee","cards","stool","voussoirs","bollard","cabinet"]:
 		var parts = []
 		for tint in city[key][1]:
 			parts.append([tint,city[key][0],city[key][1][tint]])
@@ -109,6 +112,18 @@ func build():
 		for x in [-2,0,2]:
 			for y in range(4,int(h),2):
 				block(p+Vector3(x,y,2.4),Vector3(1.2,1.4,0.2),"265359",false)
+				var frame = prop("sash",p+Vector3(x,y,2.27))
+				frame.scale = Vector3(.81,.8,1)
+				frame.rotation.y = PI
+				for side in [-1,1]:
+					var shutter = prop(["shutterjade","shutterblue","shutterclay"][i%3],p+Vector3(x+.79*side,y,2.28))
+					shutter.scale = Vector3(.78,.8,1)
+					shutter.rotation.y = PI
+		prop(["collector","waterTank","dish","ventRoof","aerial"][i],p+Vector3(1,h,4)).rotation.y = PI
+		if i in [2,3]:
+			var cabinet = prop("cabinet",p+Vector3(-1.8,0,1.6))
+			cabinet.rotation.y = PI
+			cabinet.create_trimesh_collision()
 		prop("awningRed" if i%2 else "awning",p+Vector3(0,3,2.5)).rotation.y = PI
 		var signboard = Label3D.new()
 		add_child(signboard)
@@ -120,7 +135,17 @@ func build():
 		prop("agave",p+Vector3(-3,0,1.8)).create_trimesh_collision()
 		prop("toolbox" if i in [2,3] else "oranges",p+Vector3(1.8,0,1.7)).create_trimesh_collision()
 	for x in range(-42,43,6):
-		prop("post",Vector3(x,0,21)).create_trimesh_collision()
+		prop("lampPost" if x%18==0 else "bollard",Vector3(x,0,21)).create_trimesh_collision()
+	for side in [-1,1]:
+		var center = point(4)+Vector3(side*3.9,0,-2)
+		prop("table",center).create_trimesh_collision()
+		prop("cards",center+Vector3(0,.852,-.14))
+		for seat in [-1,1]:
+			prop("coffee",center+Vector3(.19*seat,.851,.08))
+			prop("stool",center+Vector3(0,0,seat)).create_trimesh_collision()
+	var arch = prop("voussoirs",point(5)+Vector3(0,2.14,-.91))
+	arch.scale = Vector3(.74,.7,1)
+	arch.create_trimesh_collision()
 	prop("bench",point(6)+Vector3(0,0,1)).create_trimesh_collision()
 	prop("phone",point(7))
 	var booth = StaticBody3D.new()

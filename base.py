@@ -72,6 +72,8 @@ sub('L("Carte",()=>JB("map"))','L("Carte",()=>JB("map")),L("Passants • 12 000"
 sub('if(["call","serial","gps"', 'if(y==="residents")return residents.menu(J,L);if(["call","serial","gps"')
 from motors.install import install
 s=install(s)
+from souk.install import add_district
+s=add_district(s)
 packed=pack(s)
 assert unpack(packed)==s
 s=packed

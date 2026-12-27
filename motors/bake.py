@@ -5,12 +5,13 @@ from pathlib import Path
 out=Path('build')
 out.mkdir(exist_ok=True)
 
-def convert(key):
+def convert(key, kit=None):
  target=out/key
  src=target.with_suffix('.sculta')
  dst=target.with_suffix('.glb')
- cat,i=map(int,key.split('-'))
- kit=shape.car(i) if cat==0 else shape.other(cat,i)
+ if kit is None:
+  cat,i=map(int,key.split('-'))
+  kit=shape.car(i) if cat==0 else shape.other(cat,i)
  src.write_text(kit.save())
  res=subprocess.run(['sculta','eval','--scene','--strict','--out',dst,src],capture_output=True)
  if res.returncode: raise RuntimeError(key+str((res.stderr+res.stdout)[:350]))
