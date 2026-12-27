@@ -4,3 +4,6 @@ godot/*.wav.import
 godot/face.json
 __pycache__/
 node_modules/
+
+godot/**/*.svg.import
+godot/**/*.gd.uid

@@ -1,6 +1,6 @@
 # 9al3et Lajded · Dernier appel
 
-Prototype PC indépendant du HTML. Ouvrir godot/project.godot avec Godot 4.8 et lancer avec F5, ou lancer depuis la racine du dépôt complet.
+Prototype Godot indépendant du HTML. Ouvrir godot/project.godot avec Godot 4.8 et lancer avec F5, ou lancer depuis la racine du dépôt complet.
 
 ```sh
 godot --path studio/godot
@@ -28,3 +28,12 @@ Vérifier la ligne PASS et l'absence d'erreurs. Test de marche avec W, sol, cabi
 - [Audio2Face-3D](https://github.com/NVIDIA/Audio2Face-3D-Samples) avec une voix autorisée et le fichier animation_frames.csv produit par le client NVIDIA. Lancer `python studio/media.py face animation_frames.csv voix.wav`. Entrée PCM16, timeCode en secondes et colonnes blendShapes.JawOpen, EyeBlinkLeft et EyeBlinkRight avec le même préfixe. Le script remplace voice.wav et face.json localement. Au premier appel, un portrait 2D suit ces trois paramètres. Aucun modèle de visage 3D ni calcul NVIDIA embarqué.
 
 Relancer le jeu après import. Les voix, animations faciales et musiques générées restent locales. Les services ACE-Step, NVIDIA et Unreal Editor étaient indisponibles lors des tests. Affichage et son sur machine réelle à vérifier.
+
+## Navigation et écran tactile
+
+M ou icône carte pour agrandir et réduire le plan du quartier. La ligne turquoise guide vers le prochain objectif. La grille A* est calculée au lancement sur les obstacles physiques fixes avec un pas de 1 m. Le chemin est recalculé au changement de case ou de destination. La distance affichée reste à vol d'oiseau. Le plan représente la scène de la mission, sans géolocalisation réelle.
+
+Sur écran tactile en paysage, utiliser le joystick à gauche, glisser à droite pour regarder, toucher la main près de la cible, puis les réponses du dialogue. Le bouton de langue bascule entre français et arabe. Test des événements tactiles simulés avec `godot --headless --path studio/godot --quit-after 90 -- --test --touch`. Aucun paquet Android ou iOS produit.
+
+- [Virtual Joystick Godot](https://github.com/MarcoFazioRandom/Virtual-Joystick-Godot/tree/b90891ee990881757105883677adbb619f4c319c) dans godot/vendor/stick.gd, licence MIT jointe. Adaptations pour éviter un conflit de nom, accepter les boutons tactiles via émulation souris, et ignorer les contacts quand le joystick fixe est masqué.
+- [Lucide](https://github.com/lucide-icons/lucide/tree/d12716834ef2abe45c351e72f023ab69b6738fe2) pour les cinq icônes SVG dans godot/vendor avec la licence et les attributions jointes.

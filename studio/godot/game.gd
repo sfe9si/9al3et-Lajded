@@ -5,6 +5,7 @@ var assets = {}
 var places
 var story
 var current
+var nav = preload("res://navigator.gd").new()
 var player = CharacterBody3D.new()
 var camera = Camera3D.new()
 var hud = Label.new()
@@ -143,6 +144,7 @@ func _ready():
 	marker.text = "◆"
 	marker.pixel_size = 0.016
 	add_child(hud)
+	add_child(nav)
 	hud.position = Vector2(24,20)
 	hud.add_theme_font_size_override("font_size",21)
 	hud.add_theme_constant_override("outline_size",7)
@@ -176,21 +178,40 @@ func _ready():
 func distance():
 	return (player.position*Vector3(1,0,1)).distance_to(point(TARGET[current.id]))
 
+func interact():
+	if not card.visible and not nav.expanded and distance()<2.6:
+		talk()
+
+func switch_language():
+	language = 1-language
+	if card.visible:
+		talk()
+
 func _unhandled_input(event):
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M:
+		nav.toggle()
+	if nav.expanded:
+		return
+	if event is InputEventScreenDrag and event.position.x>320 and not card.visible:
+		player.rotate_y(-event.relative.x*0.005)
+		camera.rotation.x = clamp(camera.rotation.x-event.relative.y*0.004,-1.1,1.1)
+	if event is InputEventMouseMotion and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT and not card.visible:
 		player.rotate_y(-event.relative.x*0.005)
 		camera.rotation.x = clamp(camera.rotation.x-event.relative.y*0.004,-1.1,1.1)
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_TAB:
-			language = 1-language
-			if card.visible:
-				talk()
-		if event.keycode == KEY_E and distance()<2.6 and not card.visible:
-			talk()
+			switch_language()
+		if event.keycode == KEY_E:
+			interact()
 		if card.visible and event.keycode in [KEY_1,KEY_2] and event.keycode-KEY_1 < card.get_child_count()-2:
 			choose(event.keycode-KEY_1)
 
 func talk():
+	nav.stick._reset()
+	nav.stick.hide()
+	nav.use_button.hide()
 	for button in card.get_children().slice(2):
 		card.remove_child(button)
 		button.queue_free()
@@ -211,6 +232,7 @@ func talk():
 		card.add_child(b)
 
 func choose(i):
+	nav.stick.visible = nav.mobile
 	voice.stop()
 	card.hide()
 	card.get_parent().hide()
@@ -220,15 +242,23 @@ func _physics_process(dt):
 	var p = point(TARGET[current.id])
 	marker.position = p+Vector3.UP*2.6
 	marker.visible = not card.visible
-	var delta_pos = player.to_local(p)
+	if not card.visible:
+		nav.update_path()
+	var guide = p
+	if nav.path.size()>2 and distance()>=2.6:
+		guide = Vector3(nav.path[2].x,0,nav.path[2].y)
+	var delta_pos = player.to_local(guide)
 	var angle = rad_to_deg(atan2(delta_pos.x,-delta_pos.z))
 	var direction = "↑" if abs(angle)<12 else ("→" if angle>0 else "←")
-	hud.text = "9al3et Lajded    /    DERNIER APPEL    /    %d DT\n%s  %s   %d m   %s\nZQSD · WASD    /    ← →    /    Tab FR ع" % [32 if paid else 0,direction,places[TARGET[current.id]][0],round(distance())," [E]" if distance()<2.6 else ""]
-	if card.visible:
+	hud.text = "9al3et Lajded    /    DERNIER APPEL    /    %d DT\n%s  %s   %d m   %s\nZQSD · WASD    /    ← →    /    M GPS    /    Tab FR ع" % [32 if paid else 0,direction,places[TARGET[current.id]][0],round(distance())," [E]" if distance()<2.6 else ""]
+	if nav.mobile:
+		hud.text = hud.text.get_slice("\n",0)+"\n"+hud.text.get_slice("\n",1).replace("[E]","")
+	if card.visible or nav.expanded:
 		return
 	player.rotate_y((int(Input.is_key_pressed(KEY_LEFT))-int(Input.is_key_pressed(KEY_RIGHT)))*dt*2.2)
 	var move = Vector3(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_Q)),0,int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_Z)))
-	player.velocity = player.basis*move.normalized()*5.0+Vector3.DOWN*2
+	move += Vector3(nav.stick.output.x,0,nav.stick.output.y)
+	player.velocity = player.basis*move.limit_length(1.0)*5.0+Vector3.DOWN*2
 	player.move_and_slide()
 
 func test():
@@ -240,20 +270,45 @@ func test():
 	forward.keycode = KEY_W
 	forward.pressed = true
 	Input.parse_input_event(forward)
+	Input.flush_buffered_events()
 	for step in range(10):
 		await get_tree().physics_frame
 	forward.pressed = false
 	Input.parse_input_event(forward)
+	Input.flush_buffered_events()
 	assert(player.position.z < start.z-0.3)
+	if nav.mobile:
+		var finger = InputEventScreenTouch.new()
+		finger.index = 1
+		finger.position = Vector2(138,452)
+		finger.pressed = true
+		start = player.position
+		get_viewport().push_input(finger,true)
+		for tick in range(6):
+			await get_tree().physics_frame
+		assert(player.position.z < start.z-0.2)
+		finger.pressed = false
+		get_viewport().push_input(finger,true)
+		assert(nav.stick.output == Vector2.ZERO)
+		print("PASS joystick press / movement / release")
+	nav.toggle()
+	await get_tree().process_frame
+	assert(nav.expanded)
+	nav.toggle()
 	for a in [0,1]:
 		for b in [0,1]:
 			language = b
 			for option in [a,b,0]:
-				player.position = point(TARGET[current.id])+Vector3(0,0.91,1.5)
+				nav.update_path()
+				assert(not nav.path.is_empty())
+				for pos in nav.path:
+					assert(not nav.grid.is_point_solid(Vector2i(pos)))
+				var stop = nav.path[-1]
+				player.position = Vector3(stop.x,0.91,stop.y)
 				assert(distance()<2.6)
-				talk()
+				interact()
 				assert(card.is_visible_in_tree())
 				choose(option)
 			assert(current.id=="intro" and paid)
-	print("PASS 4 paths / ground / phone")
+	print("PASS GPS / 4 paths / ground / phone")
 	get_tree().quit()
