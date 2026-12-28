@@ -63,6 +63,57 @@ float smoke(vec3 dir,float farClip,vec3 origin,float radius){
  }
  return 1.-exp(-density*.235);
 }
+uniform vec3 solarDir;
+uniform float solarHeight,weatherFx,skyQuality;
+uniform sampler2D cloudNoise;
+float volumeNoise(vec3 pos){
+ vec3 cell=floor(pos), f=fract(pos);
+ f=f*f*(3.-2.*f);
+ vec2 xy=cell.xz+f.xz+vec2(37.,17.)*cell.y+.5;
+ return mix(texture2D(cloudNoise,xy/256.).r,texture2D(cloudNoise,(xy+vec2(37.,17.))/256.).r,f.y);
+}
+vec3 atmosphere(vec3 base,vec3 rd,float dist,bool skyPixel){
+ float mu=clamp(dot(rd,solarDir),-1.,1.);
+ float horizon=exp(-max(rd.y,0.)*4.);
+ float dusk=exp(-abs(solarHeight)*6.);
+ float lit=smoothstep(-.19,.13,solarHeight);
+ float rain=weatherFx;
+ vec3 sunTint=mix(vec3(1.,.89,.74),vec3(1.,.36,.105),dusk);
+ vec3 rayleigh=vec3(.135,.348,.78)*(.75+.75*mu*mu);
+ float mie=.36/pow(max(.04,1.64-1.6*mu),1.5);
+ vec3 haze=mix(vec3(.022,.032,.077),mix(vec3(.71,.81,.92),sunTint,dusk*.78),lit);
+ vec3 air=mix(rayleigh*lightFx+vec3(.006,.012,.038),haze,horizon*.9);
+ air+=sunTint*lit*(.052*mie+.12*dusk)*(1.-.85*rain);
+ air=mix(air,haze*.57,rain*.61);
+ if(!skyPixel){
+   float path=max(dist-9.,0.)*exp(-max(0.,rd.y)*.9);
+   return mix(base,air,1.-exp(-path*mix(.00135,.0035,rain)));
+ }
+ vec3 sky=mix(base,air,.42+.40*lit);
+ if(rd.y<.012)return sky;
+ // March through a horizontal deck. World-space wind stays stable through camera turns.
+ float steps=skyQuality<.5?6.:(skyQuality<1.5?10.:16.);
+ float dy=1./steps;
+ float slope=max(.065,rd.y);
+ float trans=1.;
+ vec3 radiance=vec3(0.);
+ vec2 wind=vec2(.018,.006)*clockFx;
+ vec3 shade=mix(vec3(.018,.025,.055),vec3(.51,.58,.70),lit)*(1.-rain*.57);
+ for(int i=0;i<16;i++){
+   if(float(i)>=steps||trans<.015)break;
+   float h=(float(i)+.5)*dy;
+   vec3 pos=(eye+rd*((640.+310.*h-eye.y)/slope))*.0032;
+   pos.xz+=wind;
+   float n=.72*volumeNoise(pos)+.28*volumeNoise(pos*2.63+12.3);
+   if(skyQuality>1.5)n+=.105*(volumeNoise(pos*6.4)-.5);
+   float density=smoothstep(.48-.19*rain,.72-.14*rain,n)*smoothstep(0.,.26,h)*(1.-smoothstep(.59,1.,h));
+   float fade=exp(-density*dy*3.45/max(.24,slope));
+   vec3 scatter=shade+sunTint*lit*(.22+.86*h+.09*mie)*(1.-.66*rain)*(1.-.55*density);
+   radiance+=trans*(1.-fade)*scatter;
+   trans*=fade;
+ }
+ return mix(sky,sky*trans+radiance,smoothstep(.012,.125,rd.y));
+}
 void main(){
  vec3 p=point(coord);vec3 eyeVec=p-eye;float range=length(eyeVec);vec3 ray=normalize(eyeVec);
  vec3 norm=normalize(cross(dFdx(p),dFdy(p)));
@@ -73,7 +124,8 @@ void main(){
   uv+=heat*vec2(.002,.005);
  }
  vec3 color=texture2D(frame,uv).rgb;
- if(!own&&shutter>.01){
+ bool skyPixel=texture2D(depthTex,coord).r>=1.;
+ if(!own&&!skyPixel&&shutter>.01){
   vec3 old=p;
   if(p.y<2.6&&p.y>.045&&range<88.){
    for(int j=0;j<33;j++){
@@ -84,10 +136,12 @@ void main(){
   vec2 dv=(projectPt(prev,old)-coord)*shutter;
   dv*=1.+speedFx*.85*smoothstep(.18,.55,length(coord-.5));
   float lengthUV=length(dv);dv*=min(1.,.046/max(.00001,lengthUV));
-  if(lengthUV>.00075){
+  if(lengthUV>.00075&&lengthUV<.25){
    float den=1.;
    for(int k=1;k<=6;k++){
-    vec2 loc=uv+dv*(float(k)/6.-.5);vec3 nearPt=point(loc);
+    vec2 loc=uv+dv*((float(k)-3.5)/6.);
+    if(edge(loc)<=0.)continue;
+    vec3 nearPt=point(loc);
     if(!car(nearPt)&&abs(length(nearPt-eye)-range)<max(1.3,range*.25)){color+=texture2D(frame,loc).rgb;den+=1.;}
    }
    color/=den;
@@ -124,6 +178,7 @@ void main(){
   vec4 r=trace(p+norm*.095,reflect(ray,norm),.1);
   color+=r.rgb*r.a*.155*edge(uv);
  }
+ color=atmosphere(color,ray,range,skyPixel);
  // Twin spray plumes at the rear wheels. Quartic Effekseer fade.
  if(sprayFx>.001&&showCar>.5){
   vec3 origin=vec3(autoPos.x,.34,autoPos.z)+vec3(carAxis.x,0.,carAxis.y)*2.25;
@@ -162,9 +217,13 @@ void main(){
  color+=texture2D(glow,coord).rgb*mix(.68,.16,lightFx);
  vec3 clean=max(color,vec3(0.));
  float lum=dot(clean,vec3(.2126,.7152,.0722));
- vec3 warmth=mix(vec3(.94,.995,1.07),vec3(1.06,1.01,.95),smoothstep(.02,.56,lum));
- vec3 graded=mix(vec3(lum),clean,1.065)*warmth;
- graded=pow(max(graded,vec3(0.)),vec3(1.034))*1.075+vec3(.001,.002,.003);
+ float golden=exp(-abs(solarHeight)*5.);
+ vec3 shadows=mix(vec3(.84,.94,1.13),vec3(.96,1.,1.055),lightFx);
+ vec3 highs=mix(vec3(1.04,1.012,.965),vec3(1.14,.974,.87),golden);
+ highs=mix(highs,vec3(.955,1.,1.046),weatherFx*.78);
+ vec3 balance=mix(shadows,highs,smoothstep(.025,.62,lum));
+ vec3 graded=mix(vec3(lum),clean,1.055-.15*weatherFx)*balance;
+ graded=pow(max(graded,vec3(0.)),vec3(1.035))*1.066+vec3(.001,.002,.004);
  color=mix(clean,graded,grade);
  gl_FragColor=vec4(color,1.);
  #include <tonemapping_fragment>

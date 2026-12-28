@@ -200,7 +200,18 @@ const fx=await (async()=>{
  basins.generateMipmaps=true;
  basins.needsUpdate=true;
  PASSES_SOURCE
- const un={reflectionTex:reflection.texture,mirrorVP,planarOn:0,glow:glowB.texture,grade:1,speedFx:0,beam:0,basins,frame:target.texture,depthTex:target.depthTexture,wave,invVP:inv,vp,prev,eye:Ne.position,autoPos:JA.position,movers,motion,pixel:new V.Vector2(),carAxis:new V.Vector2(),clockFx:0,sprayFx:0,rainFx:0,lightFx:1,shutter:0,showCar:1};
+ // Adjacent noise slices share one repeatable linear texture.
+ const weatherData=new Uint8Array(256*256);
+ let weatherSeed=72439;
+ for(let i=0;i<weatherData.length;i++){
+  weatherSeed=(Math.imul(weatherSeed,1664525)+1013904223)>>>0;
+  weatherData[i]=weatherSeed>>>24;
+ }
+ const cloudNoise=new V.DataTexture(weatherData,256,256,V.RedFormat);
+ cloudNoise.wrapS=cloudNoise.wrapT=V.RepeatWrapping;
+ cloudNoise.magFilter=cloudNoise.minFilter=V.LinearFilter;
+ cloudNoise.generateMipmaps=false;cloudNoise.needsUpdate=true;
+ const un={cloudNoise,solarDir:sun,solarHeight:0,skyQuality:1,weatherFx:0,reflectionTex:reflection.texture,mirrorVP,planarOn:0,glow:glowB.texture,grade:1,speedFx:0,beam:0,basins,frame:target.texture,depthTex:target.depthTexture,wave,invVP:inv,vp,prev,eye:Ne.position,autoPos:JA.position,movers,motion,pixel:new V.Vector2(),carAxis:new V.Vector2(),clockFx:0,sprayFx:0,rainFx:0,lightFx:1,shutter:0,showCar:1};
  const uniforms=Object.fromEntries(Object.entries(un).map(([k,v])=>[k,{value:v}]));
  const quad=new V.FullScreenQuad(new V.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,vertexShader:'varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`POST_FRAGMENT`}));
  let first=true,lastAspect=0,lastFov=0;
@@ -242,7 +253,10 @@ const fx=await (async()=>{
   if(wet>0)rain(dt);
   uniforms.sprayFx.value=uA&&!fleet.bike&&Hg>3&&ZI.wheelIsInContact(2)&&ZI.wheelIsInContact(3)?wet*Me((Hg-3)/13,0,1):0;
   uniforms.rainFx.value=wet;uniforms.lightFx.value=day;uniforms.clockFx.value=u2;
-  uniforms.shutter.value=first?0:Me(.016/Math.max(.001,dt),.15,.95);
+  uniforms.solarHeight.value=elev;
+  uniforms.skyQuality.value=KB;
+  uniforms.weatherFx.value=IA.rain?.65+.35*wet:wet*.35;
+  uniforms.shutter.value=first||dt>.12||IA.blurMode===1?0:Math.min(1,(IA.blurMode===2?.023:.012)/Math.max(.001,dt));
   uniforms.planarOn.value=planar();
   uniforms.speedFx.value=IA.staticLens?0:optics.pace;
   uniforms.grade.value=IA.rawGrade?0:1;

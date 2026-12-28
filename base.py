@@ -60,7 +60,7 @@ sub('if(duel&&["p","escape","i"]','if(duel&&["p","escape","i"]')
 sub('window.test={fx,streets,og,fleet,tick:M2','window.test={fx,streets,og,fleet,tick:M2,challenge,sprint')
 sub('L("Essayer la Thyna S21",()=>fx.select())','L("Essayer la Thyna S21",()=>fx.select()),L(sprint.label,()=>sprint.start()),L(challenge.running?"Quitter le défi":"Défi • 10 caisses",()=>challenge.start())')
 sub('V=uA?fleet.bike?5.6:7.8:5.3;if(JC)','lag=optics.update(R),V=uA?(fleet.bike?5.6:7.8)+1.65*lag:5.3;if(JC)')
-sub('L("Carte",()=>JB("map"))','L("Carte",()=>JB("map")),L(IA.staticLens?"Caméra • Fixe":"Caméra • Vitesse",()=>{IA.staticLens=!IA.staticLens;oi()}),L(IA.rawGrade?"Couleur • Neutre":"Couleur • Sfax",()=>{IA.rawGrade=!IA.rawGrade;oi()})')
+sub('L("Carte",()=>JB("map"))','L("Carte",()=>JB("map")),L(IA.staticLens?"Caméra • Fixe":"Caméra • Vitesse",()=>{IA.staticLens=!IA.staticLens;oi()}),L("Flou • "+(["Normal","Désactivé","Fort"][IA.blurMode||0]),()=>{IA.blurMode=((IA.blurMode||0)+1)%3;oi()}),L(IA.rawGrade?"Couleur • Neutre":"Couleur • Sfax",()=>{IA.rawGrade=!IA.rawGrade;oi()})')
 from chapter import chapter
 s=chapter(s)
 from lab.world import world
