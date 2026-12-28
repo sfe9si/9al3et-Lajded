@@ -232,10 +232,15 @@ float sfStoneNoise(vec3 p){
   accum+=dt;
   while(accum>1/30){
    accum-=1/30;
-   for(let i=0;i<5;i++)ripple[Math.floor(Math.random()*9216)]=Math.random()-.8;
+   // Fewer hits as the shower starts. Residual waves decay after it stops.
+   if(IA.rain)for(let i=0;i<5;i++){
+    if(Math.random()<wet)ripple[Math.floor(Math.random()*9216)]+=(Math.random()-.8)*.77;
+   }
    for(let i=0;i<9216;i++){
     let sum=ripple[i%96===95?i-95:i+1]+ripple[i%96===0?i+95:i-1]+ripple[(i+96)%9216]+ripple[(i+9120)%9216];
-    prior[i]=((.45*sum+.2*ripple[i])-prior[i])*.972;
+    // Dampen velocity separately so that a flat surface stays flat.
+    prior[i]=ripple[i]+.942*(ripple[i]-prior[i])+.435*(sum-4*ripple[i]);
+    prior[i]*=.996;
     waveData[i]=Me(128+260*prior[i],0,255)
    }
    let temp=prior;prior=ripple;ripple=temp;wave.needsUpdate=true
@@ -299,7 +304,8 @@ float sfStoneNoise(vec3 p){
    movers[j].set(p.x,p.y+(j<9?.67:.94),p.z,!obj.visible?0:j<9?4.85:.96);
    motion[j].subVectors(p,old[j]);old[j].copy(p)
   });
-  if(wet>0)rain(dt);
+  if(wet>0)rain(Math.min(.12,dt));
+  else if(accum!==0){ripple.fill(0);prior.fill(0);waveData.fill(128);wave.needsUpdate=true;accum=0}
   uniforms.sprayFx.value=uA&&!fleet.bike&&Hg>3&&ZI.wheelIsInContact(2)&&ZI.wheelIsInContact(3)?wet*Me((Hg-3)/13,0,1):0;
   uniforms.rainFx.value=wet;uniforms.lightFx.value=day;uniforms.clockFx.value=u2;
   uniforms.solarHeight.value=elev;

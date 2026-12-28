@@ -114,6 +114,10 @@ vec3 atmosphere(vec3 base,vec3 rd,float dist,bool skyPixel){
  }
  return mix(sky,sky*trans+radiance,smoothstep(.012,.125,rd.y));
 }
+vec2 contactEdge(vec3 hit,vec3 p){
+ vec3 v=hit-p;
+ return v.xz/max(.001,length(v.xz))*smoothstep(.012,.054,v.y)*(1.-smoothstep(.085,.24,length(v)));
+}
 void main(){
  vec3 p=point(coord);vec3 eyeVec=p-eye;float range=length(eyeVec);vec3 ray=normalize(eyeVec);
  vec3 norm=normalize(cross(dFdx(p),dFdy(p)));
@@ -151,18 +155,41 @@ void main(){
   // Rotate the second sample to break up repetition on long streets.
   float basin=.73*texture2D(basins,p.xz/19.2).r+.27*texture2D(basins,mat2(.8,.6,-.6,.8)*p.xz/7.4).r;
   float pool=smoothstep(.61,.76,basin+.16*rainFx);
-  vec2 q=p.xz*.143,dd=vec2(1./96.,0.);
-  vec2 slope=vec2(texture2D(wave,q+dd).r-texture2D(wave,q-dd).r,texture2D(wave,q+dd.yx).r-texture2D(wave,q-dd.yx).r);
-  vec3 wetN=normalize(vec3(slope.x*.21,1.,slope.y*.21));
   float water=layerWeight(pool,basin);
   float asphalt=layerWeight(1.-pool,1.-basin);
   pool=water/max(1e-8,water+asphalt);
+  // Shallow height field in metres. Offset the ray intersection along
+  // the view direction, keeping grazing-angle parallax bounded.
+  float nearWater=1.-smoothstep(10.,31.,range);
+  float fill=pool*rainFx;
+  float depth=fill*(.004+.031*smoothstep(.48,.86,basin));
+  vec2 dd=vec2(1./96.,0.);
+  vec2 travel=-ray.xz/max(.18,-ray.y);
+  vec2 q=(p.xz+travel*depth)*.143;
+  float crest=texture2D(wave,q).r-.502;
+  vec2 grad=vec2(texture2D(wave,q+dd).r-texture2D(wave,q-dd).r,
+                 texture2D(wave,q+dd.yx).r-texture2D(wave,q-dd.yx).r);
+  // Screen depth locates the visible contact edge of curbs and tyres.
+  vec2 wall=vec2(0.);
+  if(skyQuality>.5&&nearWater>0.&&fill>.015){
+   vec2 off=vec2(clamp(.044/range,1.25*pixel.x,6.*pixel.x),0.);
+   vec3 r=point(uv+off),l=point(uv-off),u=point(uv+off.yx),d=point(uv-off.yx);
+   wall=contactEdge(r,p)+contactEdge(l,p)+contactEdge(u,p)+contactEdge(d,p);
+   wall*=nearWater/max(1.,length(wall));
+  }
+  float lip=length(wall);
+  float height=max(0.,depth+fill*(crest*.014*nearWater+.005*lip));
+  vec3 surface=p+vec3(travel.x,1.,travel.y)*height;
+  vec2 x=surface.xz;
+  vec2 micro=sin(x*vec2(68.,53.)+x.yx*19.+vec2(2.,-3.)*clockFx);
+  vec2 slope=-grad*.105*nearWater-wall*.18+micro*.009*nearWater*fill;
+  vec3 wetN=normalize(vec3(slope.x,1.,slope.y));
   float rough=mix(.87,.06,pool);
-  vec4 res=trace(p+vec3(0,.06,0),reflect(ray,wetN),rough);
+  vec4 res=trace(surface+vec3(0,.048,0),reflect(ray,wetN),rough);
   vec3 sky=mix(vec3(.08,.104,.182),vec3(.46,.54,.58),lightFx);
   if(planarOn>.5){
-    vec4 projected=mirrorVP*vec4(p.x,.027,p.z,1.);
-    vec2 st=.5+.5*projected.xy/max(projected.w,.001)+slope*.018;
+    vec4 projected=mirrorVP*vec4(surface,1.);
+    vec2 st=.5+.5*projected.xy/max(projected.w,.001)+slope*.044;
     if(projected.w>.0&&all(greaterThan(st,vec2(0.)))&&all(lessThan(st,vec2(1.)))){
       vec2 dx=pixel*(.65+rough*5.);
       vec3 reflected=texture2D(reflectionTex,st).rgb*.4+
@@ -172,8 +199,39 @@ void main(){
       res.rgb=mix(res.rgb,reflected,fade);res.a=max(res.a,fade);
     }
   }
-  float f=.22+.67*pow(1.-abs(ray.y),3.);
-  color=mix(color,mix(sky,res.rgb,res.a),rainFx*f*(.49+.51*pool)*edge(uv));
+  float cosine=clamp(dot(-ray,wetN),0.,1.);
+  float fresnel=.0204+.9796*pow(1.-cosine,5.);
+  vec3 bent=refract(ray,wetN,1./1.333);
+  float path=height/max(.25,-bent.y);
+  vec3 bed=surface+bent*path;
+  vec3 through=color;
+  if(nearWater>0.&&fill>.015){
+   vec2 sampleUV=projectPt(vp,bed);
+   vec3 hit=point(sampleUV);
+   float valid=(1.-smoothstep(.016,.055,abs(hit.y-p.y)))*edge(sampleUV);
+   through=mix(color,texture2D(frame,sampleUV).rgb,valid*nearWater);
+   if(skyQuality>.5){
+    // Crossing wave fronts concentrate light on the bed.
+    vec2 a=bed.xz*41.+grad*3.;
+    vec2 b=sin(a+1.65*clockFx+sin(a.yx*.71-clockFx));
+    float caustic=pow(max(0.,1.-abs(b.x+b.y)*.91),5.);
+    through*=1.+.42*caustic*lightFx*nearWater*fill;
+   }
+   vec3 trans=exp(-path*vec3(6.5,3.1,1.95));
+   through=through*trans+(1.-trans)*vec3(.025,.093,.101)*(.24+.76*lightFx);
+  }
+  vec3 reflectedLight=mix(sky,res.rgb,res.a);
+  vec3 film=mix(through,reflectedLight,mix(.15+.52*pow(1.-cosine,3.),fresnel,pool));
+  if(showCar>.5&&sprayFx>.001&&nearWater>0.){
+   vec2 rel=x-autoPos.xz;
+   float trail=dot(rel,carAxis)-1.46;
+   float lateral=abs(dot(rel,vec2(carAxis.y,-carAxis.x)));
+   float wake=smoothstep(0.,.22,trail)*(1.-smoothstep(.3,3.4,trail));
+   wake*=1.-smoothstep(.06,.28,abs(lateral-.82-.085*trail));
+   float bubbles=smoothstep(.46,.83,noise2(x*58.-carAxis*clockFx*6.));
+   film=mix(film,vec3(.68,.77,.8)*(.25+.75*lightFx),wake*bubbles*sprayFx*nearWater*.86);
+  }
+  color=mix(color,film,rainFx*(.49+.51*pool)*edge(uv));
  }else if(own&&range<15.&&p.y>.47){
   vec4 r=trace(p+norm*.095,reflect(ray,norm),.1);
   color+=r.rgb*r.a*.155*edge(uv);
@@ -193,7 +251,8 @@ void main(){
    if(r>.73)continue;
    float life=clamp(r/.73,0.,1.);
    float grain=noise2(local.xy*18.+vec2(local.z*6.,-clockFx*9.));
-   mist+=(1.-life*life*life*life)*grain;
+   float drops=smoothstep(.79,.97,noise2(local.xy*94.+vec2(13.*local.z,clockFx*27.)));
+   mist+=(1.-life*life*life*life)*(.83*grain+1.6*drops);
   }
   color=mix(color,vec3(.56,.64,.68)*(.35+.65*lightFx),min(.46,mist*.48*sprayFx));
  }
