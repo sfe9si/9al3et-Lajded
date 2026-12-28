@@ -24,15 +24,38 @@ const fx=await (async()=>{
    model.setIndex(Array.from(new Uint16Array(Uint8Array.from(atob(txt),c=>c.charCodeAt(0)).buffer)));
    return model;
  })],rocks=[];
+ const stone=await S(scan[4],scan[5],1);
+ const placements=[[-10.58,10.96,.41],[11.52,10.65,.49],[21.36,19.42,.46],[-32.51,18,.39]];
+ const rockBatches=lods.map((geometry,index)=>{
+   const batch=new bB(geometry,stone,placements.length);
+   batch.name='stone-lod-'+index;
+   batch.castShadow=batch.receiveShadow=true;
+   batch.count=0;batch.visible=false;gI.add(batch);
+   return batch;
+ });
+ for(const [xx,zz,sz] of placements){
+   const matrix=new YA().makeRotationY(xx);
+   matrix.scale(new V.Vector3(sz,sz,sz));matrix.setPosition(xx,.079,zz);
+   rocks.push({position:new V.Vector3(xx,.079,zz),matrix,lod:-1});
+   D(xx,.15,zz,.42,.3,.48);
+ }
  function level(){
+   let dirty=false;
    for(const rock of rocks){
      const d=Ne.position.distanceToSquared(rock.position);
-     rock.geometry=lods[d<81?0:d<729?1:2];
+     const lod=d<81?0:d<729?1:2;
+     if(rock.lod!==lod){rock.lod=lod;dirty=true}
    }
- }
- const stone=await S(scan[4],scan[5],1);
- for(let [xx,zz,sz] of [[-10.58,10.96,.41],[11.52,10.65,.49],[21.36,19.42,.46],[-32.51,18,.39]]){
- const rock=a(gI,geom,stone,xx,.079,zz,sz,sz,sz);rock.rotation.y=xx;rocks.push(rock);D(xx,.15,zz,.42,.3,.48)
+   if(!dirty)return;
+   for(const batch of rockBatches)batch.count=0;
+   for(const rock of rocks){
+     const batch=rockBatches[rock.lod];
+     batch.setMatrixAt(batch.count++,rock.matrix);
+   }
+   for(const batch of rockBatches){
+     batch.visible=batch.count>0;
+     if(batch.visible){batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere()}
+   }
  }
  const select=()=>{if(uA&&Math.abs(Hg)>1.6)return ag("Arrête-toi avant de changer");fleet.selectCar();ag("Thyna S21 · E pour monter")};
  // Damped sprung body moves independently from the controller's wheel contact transforms.
