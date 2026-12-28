@@ -76,6 +76,8 @@ from souk.install import add_district
 s=add_district(s)
 from film.install import integrate
 s=integrate(s)
+from shots.install import integrate_shots
+s=integrate_shots(s)
 packed=pack(s)
 assert unpack(packed)==s
 s=packed
