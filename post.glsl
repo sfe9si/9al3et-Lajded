@@ -159,7 +159,7 @@ void main(){
    }
    color+=vec3(1.,.86,.63)*sum*beam*(.017+.023*rainFx);
  }
- color+=texture2D(glow,coord).rgb*mix(.24,.045,lightFx);
+ color+=texture2D(glow,coord).rgb*mix(.68,.16,lightFx);
  vec3 clean=max(color,vec3(0.));
  float lum=dot(clean,vec3(.2126,.7152,.0722));
  vec3 warmth=mix(vec3(.94,.995,1.07),vec3(1.06,1.01,.95),smoothstep(.02,.56,lum));

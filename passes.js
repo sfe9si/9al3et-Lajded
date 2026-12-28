@@ -29,16 +29,16 @@ function planar(){
  finally{Tg.shadowMap.autoUpdate=shadow;Tg.setRenderTarget(null)}
  return 1;
 }
-// HDR bright pass and separable blur at quarter resolution.
+// Selective emissive pass and separable blur at quarter resolution.
 const glowA=new V.WebGLRenderTarget(1,1,{type:target.texture.type,depthBuffer:false}),glowB=glowA.clone();
 const bloomU={src:{value:null},dir:{value:new V.Vector2()},pick:{value:0}};
 const blur=new V.FullScreenQuad(new V.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:bloomU,
  vertexShader:'varying vec2 loc;void main(){loc=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`varying vec2 loc;uniform vec2 dir;uniform sampler2D src;uniform float pick;
  vec3 fetchBright(vec2 at){
-   vec3 rgb=texture2D(src,at).rgb;
-   float peak=max(rgb.r,max(rgb.g,rgb.b));
-   return min(rgb,vec3(7.))*mix(1.,smoothstep(.84,1.68,peak),pick);
+   vec4 sampleFx=texture2D(src,at);
+   if(pick<0.5)return sampleFx.rgb;
+   return min(sampleFx.rgb,vec3(5.0))*clamp(1.0-sampleFx.a,0.0,1.0);
  }
  void main(){
    vec3 b=fetchBright(loc)*.227027;
@@ -47,10 +47,10 @@ const blur=new V.FullScreenQuad(new V.ShaderMaterial({depthTest:false,depthWrite
    gl_FragColor=vec4(b,1.);
  }`}));
 function bloom(){
- const w=Math.max(1,size.x>>2),h=Math.max(1,size.y>>2);
+ const w=Math.max(1,size.x>>(KB===2?1:2)),h=Math.max(1,size.y>>(KB===2?1:2));
  glowA.setSize(w,h);glowB.setSize(w,h);
- bloomU.src.value=target.texture;bloomU.pick.value=1;bloomU.dir.value.set(1/w,0);
+ bloomU.src.value=target.texture;bloomU.pick.value=1;bloomU.dir.value.set((KB===2?2:1)/w,0);
  Tg.setRenderTarget(glowA);blur.render(Tg);
- bloomU.src.value=glowA.texture;bloomU.pick.value=0;bloomU.dir.value.set(0,1/h);
+ bloomU.src.value=glowA.texture;bloomU.pick.value=0;bloomU.dir.value.set(0,(KB===2?2:1)/h);
  Tg.setRenderTarget(glowB);blur.render(Tg);
 }

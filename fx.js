@@ -72,12 +72,18 @@ const fx=await (async()=>{
  I.visible=false;Tg.shadowMap.type=V.PCFShadowMap;
  for(let l of csm.lights){l.shadow.normalBias=.036;l.shadow.radius=1.55}
  const lit=new Set(),custom=new WeakMap();
+ // Encode visible emission in inverse alpha only during the opaque scene pass.
+ const emissionPass={value:0};
  function setup(mat){
+  if(Array.isArray(mat)){mat.forEach(setup);return}
   if(!mat||!mat.isMeshStandardMaterial||lit.has(mat))return;
   lit.add(mat);csm.setupMaterial(mat);
   const base=mat.onBeforeCompile;
   let kind=mat===_I?'paint':mat===u||mat===DA||mat===w||mat===G?'pom':mat.name==='palm-leaves'?'leaves':mat.name==='litWindow'?'window':mat.name==='litSign'?'sign':'base';
-  if(kind==='base')return;
+  if(kind==='base'){
+   if(mat.transparent||(!mat.emissiveMap&&!mat.emissive?.getHex()))return;
+   kind='emitter';
+  }
   mat.customProgramCacheKey=()=>kind;
   mat.onBeforeCompile=function(sh){
    base(sh);Object.assign(sh.uniforms,{nightGlow:lamp,sunDir:{value:sun},skyPower:daylight});
@@ -136,7 +142,15 @@ const fx=await (async()=>{
      #ifdef USE_INSTANCING
      warm=step(.4,fract(sin(dot(instanceMatrix[3].xyz,vec3(16.82,7.53,11.2)))*21373.));
      #endif`);
-     fs='varying float warm;\n'+fs.replace('#include <opaque_fragment>',(kind==='window'?'outgoingLight+=warm*nightGlow*vec3(2.85,1.28,.44)*(.045+diffuseColor.rgb);':'outgoingLight+=nightGlow*diffuseColor.rgb*1.72;')+'\n#include <opaque_fragment>');
+     fs='varying float warm;\n'+fs.replace('#include <opaque_fragment>',(kind==='window'?'vec3 facadeLight=warm*nightGlow*vec3(2.85,1.28,.44)*(.045+diffuseColor.rgb);outgoingLight+=facadeLight;':'vec3 facadeLight=nightGlow*diffuseColor.rgb*1.72;outgoingLight+=facadeLight;')+'\n#include <opaque_fragment>');
+   }
+   if(!mat.transparent&&['window','sign','emitter'].includes(kind)){
+    sh.uniforms.emissionPass=emissionPass;
+    const extra=kind==='emitter'?'':'+facadeLight';
+    fs='uniform float emissionPass;\n'+fs.replace('#include <opaque_fragment>',`#include <opaque_fragment>
+     vec3 radianceForGlow=totalEmissiveRadiance${extra};
+     float sourcePower=max(radianceForGlow.r,max(radianceForGlow.g,radianceForGlow.b));
+     gl_FragColor.a*=1.0-emissionPass*smoothstep(0.04,1.3,sourcePower);`);
    }
    sh.fragmentShader=fs;
   }
@@ -233,7 +247,10 @@ const fx=await (async()=>{
   uniforms.speedFx.value=IA.staticLens?0:optics.pace;
   uniforms.grade.value=IA.rawGrade?0:1;
   uniforms.beam.value=_i.intensity>0&&!fleet.flight?Math.max(night,wet*.36):0;
-  Tg.setRenderTarget(target);Tg.render(gI,Ne);bloom();Tg.setRenderTarget(null);quad.render(Tg);
+  Tg.setRenderTarget(target);
+  emissionPass.value=1;
+  try{Tg.render(gI,Ne)}finally{emissionPass.value=0}
+  bloom();Tg.setRenderTarget(null);quad.render(Tg);
   pose(true);first=false;prev.copy(vp)
  }
  return {metrics:cinematic.metrics,grip,render,spring,select,get active(){return enabled},toggle(){enabled=!enabled;ag(enabled?'Cinéma':'Simple')}}
