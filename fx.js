@@ -24,15 +24,38 @@ const fx=await (async()=>{
    model.setIndex(Array.from(new Uint16Array(Uint8Array.from(atob(txt),c=>c.charCodeAt(0)).buffer)));
    return model;
  })],rocks=[];
+ const stone=await S(scan[4],scan[5],1);
+ const placements=[[-10.58,10.96,.41],[11.52,10.65,.49],[21.36,19.42,.46],[-32.51,18,.39]];
+ const rockBatches=lods.map((geometry,index)=>{
+   const batch=new bB(geometry,stone,placements.length);
+   batch.name='stone-lod-'+index;
+   batch.castShadow=batch.receiveShadow=true;
+   batch.count=0;batch.visible=false;gI.add(batch);
+   return batch;
+ });
+ for(const [xx,zz,sz] of placements){
+   const matrix=new YA().makeRotationY(xx);
+   matrix.scale(new V.Vector3(sz,sz,sz));matrix.setPosition(xx,.079,zz);
+   rocks.push({position:new V.Vector3(xx,.079,zz),matrix,lod:-1});
+   D(xx,.15,zz,.42,.3,.48);
+ }
  function level(){
+   let dirty=false;
    for(const rock of rocks){
      const d=Ne.position.distanceToSquared(rock.position);
-     rock.geometry=lods[d<81?0:d<729?1:2];
+     const lod=d<81?0:d<729?1:2;
+     if(rock.lod!==lod){rock.lod=lod;dirty=true}
    }
- }
- const stone=await S(scan[4],scan[5],1);
- for(let [xx,zz,sz] of [[-10.58,10.96,.41],[11.52,10.65,.49],[21.36,19.42,.46],[-32.51,18,.39]]){
- const rock=a(gI,geom,stone,xx,.079,zz,sz,sz,sz);rock.rotation.y=xx;rocks.push(rock);D(xx,.15,zz,.42,.3,.48)
+   if(!dirty)return;
+   for(const batch of rockBatches)batch.count=0;
+   for(const rock of rocks){
+     const batch=rockBatches[rock.lod];
+     batch.setMatrixAt(batch.count++,rock.matrix);
+   }
+   for(const batch of rockBatches){
+     batch.visible=batch.count>0;
+     if(batch.visible){batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere()}
+   }
  }
  const select=()=>{if(uA&&Math.abs(Hg)>1.6)return ag("Arrête-toi avant de changer");fleet.selectCar();ag("Thyna S21 · E pour monter")};
  // Damped sprung body moves independently from the controller's wheel contact transforms.
@@ -73,13 +96,13 @@ const fx=await (async()=>{
  for(let l of csm.lights){l.shadow.normalBias=.036;l.shadow.radius=1.55}
  const lit=new Set(),custom=new WeakMap();
  // Encode visible emission in inverse alpha only during the opaque scene pass.
- const emissionPass={value:0};
+ const emissionPass={value:0},surfaceDetail={value:KB};
  function setup(mat){
   if(Array.isArray(mat)){mat.forEach(setup);return}
   if(!mat||!mat.isMeshStandardMaterial||lit.has(mat))return;
   lit.add(mat);csm.setupMaterial(mat);
   const base=mat.onBeforeCompile;
-  let kind=mat===_I?'paint':mat===u||mat===DA||mat===w||mat===G?'pom':mat.name==='palm-leaves'?'leaves':mat.name==='litWindow'?'window':mat.name==='litSign'?'sign':'base';
+  let kind=mat===stone?'rock':mat===_I?'paint':mat===u||mat===DA||mat===w||mat===G?'pom':mat.name==='palm-leaves'?'leaves':mat.name==='litWindow'?'window':mat.name==='litSign'?'sign':'base';
   if(kind==='base'){
    if(mat.transparent||(!mat.emissiveMap&&!mat.emissive?.getHex()))return;
    kind='emitter';
@@ -113,6 +136,32 @@ const fx=await (async()=>{
      float edgeWear=clamp(fwidth(wear),0.,1.)*wear;
      diffuseColor.rgb+=vec3(.07,.065,.056)*edgeWear;
      }`);
+   }
+   // World-locked value noise. Reuse the tileable weather seed without another pass.
+   if(kind==='pom'||kind==='rock'){
+    sh.uniforms.surfaceSeed={value:cloudNoise};
+    sh.uniforms.surfaceDetail=surfaceDetail;
+    fs=`uniform sampler2D surfaceSeed;
+uniform float surfaceDetail;
+float sfStoneNoise(vec3 p){
+ vec3 cell=floor(p),f=fract(p);
+ f=f*f*(3.-2.*f);
+ vec2 uv=cell.xz+f.xz+vec2(37.,17.)*cell.y+.5;
+ return mix(texture2D(surfaceSeed,uv/256.).r,texture2D(surfaceSeed,(uv+vec2(37.,17.))/256.).r,f.y)-.5;
+}
+`+fs.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+ vec3 sfPos=cameraPosition-vViewPosition*mat3(viewMatrix);
+ float footprint=max(length(dFdx(sfPos)),length(dFdy(sfPos)));
+ float stains=sfStoneNoise(sfPos*.39);
+ float flecks=sfStoneNoise(sfPos*3.71+9.3)*(1.-smoothstep(.085,.29,footprint));
+ float grit=0.;
+ if(surfaceDetail>.5){
+   grit=sfStoneNoise(sfPos*28.7+43.)*(1.-smoothstep(.012,.042,footprint));
+   if(surfaceDetail>1.5)grit+=.55*sfStoneNoise(sfPos*104.1+15.)*(1.-smoothstep(.003,.011,footprint));
+ }
+ diffuseColor.rgb*=1.+stains*vec3(.21,.245,.28)+vec3(.145*flecks+.12*grit);
+ roughnessFactor=clamp(roughnessFactor+.11*stains+.14*flecks+.09*grit,.055,1.);
+`);
    }
    if(kind==='pom')fs=fs.replace('#include <map_fragment>',`
     vec2 uvp=vMapUv;
@@ -254,7 +303,7 @@ const fx=await (async()=>{
   uniforms.sprayFx.value=uA&&!fleet.bike&&Hg>3&&ZI.wheelIsInContact(2)&&ZI.wheelIsInContact(3)?wet*Me((Hg-3)/13,0,1):0;
   uniforms.rainFx.value=wet;uniforms.lightFx.value=day;uniforms.clockFx.value=u2;
   uniforms.solarHeight.value=elev;
-  uniforms.skyQuality.value=KB;
+  uniforms.skyQuality.value=KB;surfaceDetail.value=KB;
   uniforms.weatherFx.value=IA.rain?.65+.35*wet:wet*.35;
   uniforms.shutter.value=first||dt>.12||IA.blurMode===1?0:Math.min(1,(IA.blurMode===2?.023:.012)/Math.max(.001,dt));
   uniforms.planarOn.value=planar();

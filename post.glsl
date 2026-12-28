@@ -214,7 +214,14 @@ void main(){
    }
    color+=vec3(1.,.86,.63)*sum*beam*(.017+.023*rainFx);
  }
- color+=texture2D(glow,coord).rgb*mix(.68,.16,lightFx);
+ vec3 halo=texture2D(glow,coord).rgb;
+ if(skyQuality>1.5){
+   vec2 spread=pixel*vec2(8.,8.);
+   vec3 wide=texture2D(glow,coord+spread).rgb+texture2D(glow,coord-spread).rgb+
+             texture2D(glow,coord+vec2(spread.x,-spread.y)).rgb+texture2D(glow,coord+vec2(-spread.x,spread.y)).rgb;
+   halo=mix(halo,wide*.25,.18);
+ }
+ color+=halo*mix(.68,.16,lightFx);
  vec3 clean=max(color,vec3(0.));
  float lum=dot(clean,vec3(.2126,.7152,.0722));
  float golden=exp(-abs(solarHeight)*5.);
@@ -224,6 +231,10 @@ void main(){
  vec3 balance=mix(shadows,highs,smoothstep(.025,.62,lum));
  vec3 graded=mix(vec3(lum),clean,1.115-.15*weatherFx)*balance;
  graded=pow(max(graded,vec3(0.)),vec3(1.035))*1.066+vec3(.001,.002,.004);
+ // Ease the brightest highlights into the tone mapper without changing midtones.
+ float peakGrade=max(graded.r,max(graded.g,graded.b));
+ float excess=max(0.,peakGrade-1.15);
+ graded*=1.-.115*excess/(1.+excess);
  color=mix(clean,graded,grade);
  gl_FragColor=vec4(color,1.);
  #include <tonemapping_fragment>

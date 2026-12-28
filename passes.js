@@ -1,11 +1,13 @@
 // Wet-ground reflection with an oblique near plane at road height.
 const mirror=Ne.clone(),mirrorVP=new V.Matrix4(),look=new V.Vector3(),plane=new V.Vector4(),corner=new V.Vector4();
 const reflection=new V.WebGLRenderTarget(1,1,{type:target.texture.type});
-let skip=0;
+const reflectedEye=new V.Vector3(),reflectedRotation=Ne.quaternion.clone();
+let skip=0,lastMirrorQuality=-1;
 function planar(){
  const h=.027;
  if(wet<.01||Ne.position.y<=h+.05||KB===0){skip=0;return 0}
- if(skip>0){skip--;return 1}
+ if(skip>0&&!first&&KB===lastMirrorQuality&&reflectedEye.distanceToSquared(Ne.position)<.09&&Math.abs(reflectedRotation.dot(Ne.quaternion))>.99965){skip--;return 1}
+ reflectedEye.copy(Ne.position);reflectedRotation.copy(Ne.quaternion);lastMirrorQuality=KB;
  skip=KB===1?1:0;
  const fraction=KB===1?.32:.5;
  reflection.setSize(Math.max(1,Math.round(size.x*fraction)),Math.max(1,Math.round(size.y*fraction)));
