@@ -222,7 +222,7 @@ void main(){
  vec3 highs=mix(vec3(1.04,1.012,.965),vec3(1.14,.974,.87),golden);
  highs=mix(highs,vec3(.955,1.,1.046),weatherFx*.78);
  vec3 balance=mix(shadows,highs,smoothstep(.025,.62,lum));
- vec3 graded=mix(vec3(lum),clean,1.055-.15*weatherFx)*balance;
+ vec3 graded=mix(vec3(lum),clean,1.115-.15*weatherFx)*balance;
  graded=pow(max(graded,vec3(0.)),vec3(1.035))*1.066+vec3(.001,.002,.004);
  color=mix(clean,graded,grade);
  gl_FragColor=vec4(color,1.);
