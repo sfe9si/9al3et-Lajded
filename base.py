@@ -74,7 +74,9 @@ from motors.install import install
 s=install(s)
 from souk.install import add_district
 s=add_district(s)
+from film.install import integrate
+s=integrate(s)
 packed=pack(s)
 assert unpack(packed)==s
 s=packed
-Path('./9al3et-Lajded-Cinema.html').write_text(s+'\n<!-- '+(Path('THIRD_PARTY.txt').read_text()+'\n'+Path('lab/licenses.txt').read_text()+'\n'+Path('population/NOTICE.txt').read_text()).replace('--','- -')+' -->\n<!-- Boulder 01, Poly Haven, CC0. https://polyhaven.com/a/boulder_01 | Three.js MIT, CSM, FullScreenQuad -->')
+Path('./9al3et-Lajded-Cinema.html').write_text(s+'\n<!-- '+(Path('THIRD_PARTY.txt').read_text()+'\n'+Path('lab/licenses.txt').read_text()+'\n'+Path('population/NOTICE.txt').read_text()+'\n'+Path('film/NOTICE.txt').read_text()).replace('--','- -')+' -->\n<!-- Boulder 01, Poly Haven, CC0. https://polyhaven.com/a/boulder_01 | Three.js MIT, CSM, FullScreenQuad -->')

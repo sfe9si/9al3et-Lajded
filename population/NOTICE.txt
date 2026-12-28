@@ -1,4 +1,4 @@
-Humanoit source functions only. No third party character meshes, presets or artwork.
+Humanoit contribution: source functions only. The MakeHuman head is credited in film/NOTICE.txt.
 https://github.com/azakhary/humanoit/tree/36021fae83065b0112b2a4b4ccc165bb79826857
 MIT License
 
