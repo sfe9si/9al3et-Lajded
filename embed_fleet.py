@@ -10,6 +10,7 @@ a=src.index(' // BEGIN procedural coachwork')
 b=src.index(' // END procedural coachwork',a)
 src=src[:a]+' // BEGIN procedural coachwork\n'+Path('unpack.js').read_text()+' const roundedBodies='+Path('fleet-data.json').read_text()+';\n'+src[b:]
 src=src.replace("else if(key.startsWith('0-'))insetLights(library[key],Number(key.slice(2)))","else if(key.startsWith('0-'))library[key]=unpackFleet(key)")
+src=src.replace("else if(key.startsWith('0-'))library[key]=unpackFleet(key)","else if(key[0]==='0'||key[0]==='1')library[key]=unpackFleet(key)")
 assert src.count('library[key]=unpackFleet(key)')==1
 blob=gzip.compress(src.encode(),6,mtime=0)
 chunks=[]

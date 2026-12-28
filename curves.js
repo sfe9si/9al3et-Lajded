@@ -1,13 +1,28 @@
 // Round each Sculta body once, before its material and wheel batches are cached.
 // Coordinates use tenths of a millimetre. Only the painted shell, not the axles,
 // determines the longitudinal profile of the bumpers.
-function roundFleet(car,id){
+function roundFleet(car,id,bike=false){
  const length=Math.abs(Math.min(...car.paint[0].filter((x,j)=>j%3===2)));
  const width=Math.max(...car.glass[0].filter((x,j)=>j%3===0))/.85;
  const roof=Math.max(...car.glass[0].filter((x,j)=>j%3===1));
  const sport=[3,4,5,6,16,23].includes(id);
  const van=[11,12,13,18,21,22].includes(id);
- const bend=van?995:sport?2120:1670;
+ const bend=van?1580:sport?2470:2220;
+ const cabin=car.glass[0].filter((x,j)=>j%3===2);
+ const front=Math.min(...cabin),back=Math.max(...cabin);
+ const belt=Math.min(...car.glass[0].filter((x,j)=>j%3===1));
+ const midZ=(front+back)/2,halfZ=(back-front)/2;
+ // Reconstruct local axes from perpendicular edges even on raked seats.
+ function boxBasis(g,P){
+  const a=P[g.ids[0]],v=g.ids.slice(1).map(j=>sub(P[j],a));
+  for(let i=0;i<5;i++)for(let j=i+1;j<6;j++)for(let k=j+1;k<7;k++){
+   const vs=[v[i],v[j],v[k]],axes=vs.map(unit);
+   if(axes.some((u,h)=>Math.abs(dot(u,axes[(h+1)%3]))>.008))continue;
+   const radii=vs.map(u=>Math.sqrt(dot(u,u))*.5);
+   const center=g.low.map((n,d)=>(n+g.high[d])*.5);
+   if(g.ids.every(id=>axes.every((ax,r)=>Math.abs(Math.abs(dot(sub(P[id],center),ax))-radii[r])<5)))return {axes,radii,center};
+  }
+ }
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -45,6 +60,11 @@ function roundFleet(car,id){
    g.axis=g.box&&g.ids.every(a=>P[a].every((x,d)=>x===g.low[d]||x===g.high[d]));
    g.detail=slot==='lamp'&&g.box?6:g.shell||slot==='glass'?4:skin?3:g.box?3:wheel?1:1;
    if(g.box&&Math.min(...g.size)<150)g.detail=1;
+   if(g.box)g.basis=boxBasis(g,P);
+   if(bike)g.detail=g.box?6:skin?4:2;
+   if(!bike&&g.box&&skin)g.detail=5;
+   g.rail=!bike&&slot==="rim"&&g.low[1]>roof&&g.size[2]>7000;
+   if(g.rail)g.detail=9;
    g.closed=g.ids.every(u=>[...adj[u]].every(v=>edges.get(Math.min(u,v)*65536+Math.max(u,v))===2));
   }
   // Insert samples on shared edges before relaxing. Protect the open seams at
@@ -81,7 +101,7 @@ function roundFleet(car,id){
    }
   }
   const orig=pts.slice();
-  for(let it=0;it<5;it++){
+  for(let it=0;it<7;it++){
    const old=pts.slice();
    for(let i=0;i<old.length;i++){
     const g=groups[i];
@@ -93,7 +113,7 @@ function roundFleet(car,id){
      for(let d=0;d<3;d++)sum[d]+=v[d]*w;
      weight+=w;
     }
-    const limit=g.shell?675:slot==='glass'?455:Math.min(g.radius,320);
+    const limit=g.shell?940:slot==='glass'?620:Math.min(g.radius,320);
     const move=sum.map((s,d)=>s*.54/weight+p[d]-orig[i][d]);
     const scale=Math.min(1,limit/Math.max(.001,Math.sqrt(dot(move,move))));
     pts[i]=move.map((v,d)=>orig[i][d]+v*scale)
@@ -101,7 +121,13 @@ function roundFleet(car,id){
   }
   for(let i=0;i<pts.length;i++){
    const group=groups[i],q=orig[i];
-   if(group.axis&&group.detail>1){
+   if(group.basis&&group.detail>1&&(bike||skin||slot==='ink')){
+    const {axes,radii,center}=group.basis;
+    const local=axes.map((ax,d)=>dot(sub(q,center),ax)/radii[d]);
+    const exponent=bike?(slot==='paint'?2.45:slot==='glass'?2.65:3.0):3.05;
+    const len=local.reduce((v,h)=>v+Math.abs(h)**exponent,0)**(1/exponent);
+    pts[i]=center.map((c,d)=>c+local.reduce((s,h,j)=>s+h*radii[j]*axes[j][d]/len,0));
+   }else if(group.axis&&group.detail>1){
     const lamp=slot==='lamp',r=group.radius;
     const radii=group.size.map((v,d)=>lamp?Math.min(v*.49,d===0?610:495):Math.min(v*.48,r*1.25));
     const center=q.map((v,d)=>Math.max(group.low[d]+radii[d],Math.min(group.high[d]-radii[d],v)));
@@ -110,19 +136,41 @@ function roundFleet(car,id){
    }
    if(wheel)continue;
    let [x,y,z]=pts[i];
-   const end=clamp((Math.abs(z)/length-.72)/.28);
-   const lateral=Math.abs(x)/width;
+   if(bike){
+    const g=group;
+    if(slot==='paint'&&!g.box&&g.ids.length>=36){
+     const u=(z-g.low[2])/g.size[2],v=(y-g.low[1])/g.size[1];
+     x*=.78+.27*Math.sin(Math.PI*clamp(u))+.046*Math.sin(Math.PI*clamp(v));
+     y+=Math.sin(Math.PI*clamp(u))*(v-.32)*490;
+    }
+    if((slot==='seat'||slot==='ink')&&g.box&&g.size[2]>4200&&g.high[1]>3000){
+     const u=(z-g.low[2])/g.size[2];
+     y+=420*(u-.42)**2-185*Math.sin(Math.PI*u);
+    }
+    if(slot==='glass'&&g.size[0]>1800)z+=410*(x/1700)**2;
+    pts[i]=[x,y,z];continue;
+   }
+   // Continuous crown over the hood, shoulder and cabin. The same warp
+   // carries doors, glass, trim, lamps and pillars, leaving the axles alone.
+   const end=clamp((Math.abs(z)/length-.65)/.35);
+   const lateral=Math.min(1.14,Math.abs(x)/width);
+   const h=clamp((y-belt)/(roof-belt));
+   const u=Math.min(1.12,Math.abs((z-midZ)/halfZ));
+   const cheek=clamp((y+1850)/(belt+1850));
+   const arch=Math.max(0,1-((Math.abs(z)/length-.64)/.185)**2);
+   const roofLift=(van?680:1030)*(1-1.58*(lateral/.83)**2)-(van?750:1290)*u*u;
+   y+=h*roofLift;
+   if(group.rail)y-=940;
+   y+=cheek*(1-h)*(250-490*lateral**3+arch*445*lateral**2);
+   y-=(van?380:790)*end**2*(.24+.76*cheek);
+   x*=1-(van?.082:.136)*end**3-.063*h*h+.031*Math.sin(h*Math.PI)+.027*arch*cheek;
    z-=Math.sign(z)*bend*lateral**3*end*end*(3-2*end);
-   const crown=clamp((y-roof*.68)/(roof*.32));
-   y+=crown*(van?270:475)*(1-Math.min(1,lateral*1.23)**2);
+   z-=(z-midZ)*h*(van?.035:.092);
+   z+=Math.sign(z-midZ)*Math.sin(Math.PI*h)*(van?255:480)*Math.min(1,u*2);
    if(slot==='lamp'&&group.box&&group.size[0]>2100){
     const t=(Math.abs(x)-Math.abs((group.low[0]+group.high[0])/2))/group.size[0];
     const mid=(group.high[1]+group.low[1])*.5;
     y=mid+(y-mid)*(.82-2.17*t*t)+t*(sport?580:315)+110*(1-4*t*t);
-   }
-   if(groups[i].shell){
-    const round=clamp((lateral-.76)/.19);
-    x*=1-.032*end**4*round;
    }
    pts[i]=[x,y,z];
   }
