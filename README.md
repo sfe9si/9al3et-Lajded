@@ -1,3 +1,15 @@
+# 9al3et Lajded • V19
+
+**[Jouer à Sfax](https://sfe9si.github.io/9al3et-Lajded/)**
+
+Ouvre le garage avec **G** ou le bouton **Garage & armes** à Bab Diwan. À l’arrêt, choisis une auto ou une moto puis appuie sur **E** pour monter. L’onglet **Vol** permet de partir de la piste 36.
+
+La V19 remplace les 50 véhicules de la V18. Elle comprend 25 voitures, 13 deux-roues, 9 avions et 3 hélicoptères. Les miniatures du garage proviennent des modèles 3D du jeu.
+
+La version publiée se trouve dans `docs/`. Le [générateur de modèles](atelier19/vehicles.mjs) fournit les géométries en mètres avec un encodage de 10 000 unités par mètre. Les fichiers HTML à la racine et les notes suivantes concernent les versions antérieures.
+
+---
+
 # 9al3et Lajded • Cinéma
 
 ## Le négatif • Bab Diwan

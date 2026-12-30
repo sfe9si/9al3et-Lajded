@@ -1,5 +1,5 @@
-<!doctype html><html lang="fr"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>9al3et Lajded • Bab Diwan</title>
-<style>
+<!doctype html><html lang="fr"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>9al3et Lajded • Wilaya de Sfax • V19</title>
+<style>#rgCredits{max-height:65vh;overflow:auto}.regional #rgLink::after{content:" · © OSM / EOX / Copernicus";font-size:9px;opacity:.85}@media(max-width:700px){.regional #rgLink::after{content:" · © OSM/EOX"}}
 body:has(.shopping) #hud,body:has(.shopping) #touch{visibility:hidden}#panel:not(.shopping) article,#panel:not(.shopping) article button{touch-action:pan-y}
 #panel.shopping{background:transparent;justify-items:end;align-items:center;padding:12px}
 .shopping article.boutique{width:min(38vw,390px);max-height:95dvh;display:flex;flex-direction:column;gap:9px;padding:18px;background:#0c1e24f5;border:1px solid #83afa951}
@@ -27,10 +27,131 @@ body:has(.shopping) #hud,body:has(.shopping) #touch{visibility:hidden}#panel:not
 .flying #prompt{display:block!important;bottom:6px;max-width:52%}
 .hangar header button:last-child{background:#f6bf62;color:#162429}.hangar header button:first-of-type{order:3}
 @media(max-width:540px){.hangar header small{display:none}.dueling #equipHUD{top:120px;font-size:10px}.dueling #task{max-width:39%}}
+#screen13,#motor13{display:none}
+.handheld{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;--l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right));--b:max(18px,env(safe-area-inset-bottom))}
+.handheld #touch{display:block}
+.handheld #brand{display:none}
+.handheld #stick{width:clamp(98px,29vmin,138px);height:auto;aspect-ratio:1;bottom:var(--b);left:calc(var(--l) + 6px);background:#051f2e66;border:2px solid #d5fff9aa;box-shadow:inset 0 0 0 9px #0e1e2544}
+.handheld #knob{width:38%;height:38%;left:31%;top:31%;background:#b4ffed;box-shadow:0 3px 10px #0005}
+.handheld #buttons{right:var(--r);bottom:var(--b);max-width:calc(100vw - 150px - var(--r))}
+.handheld #buttons button,.handheld #screen13,.handheld #motor13{font-size:12px;padding:5px 8px;min-width:44px;min-height:44px;margin:2px;border-radius:14px;background:#071e2ccb;border:1px solid #d6fff957}
+.handheld #buttons button:active,.handheld #act{background:#66f3cb!important;color:#002b24}
+.handheld #buttons [data-k=w],.handheld #buttons [data-k=s]{width:54px;font-size:19px}
+.handheld #screen13:not([hidden]),.handheld #touch.motor #motor13{display:block;position:absolute;left:var(--l);top:100px}
+.handheld #touch.motor #motor13{left:calc(var(--l) + 48px)}
+.handheld #map{width:80px;left:var(--l);top:max(10px,env(safe-area-inset-top))}
+.handheld #task{left:calc(var(--l) + 88px);top:max(10px,env(safe-area-inset-top));max-width:calc(100vw - 242px);font-size:11px;padding:6px;max-height:78px;overflow:hidden}
+.handheld #stats{right:var(--r);top:max(10px,env(safe-area-inset-top));font-size:11px}
+.handheld #drive{right:var(--r);bottom:calc(var(--b) + 104px);font-size:11px;padding:5px}
+.handheld #prompt{bottom:calc(var(--b) + 109px);max-width:36%;font-size:11px}
+.handheld #panel article{max-height:93dvh;overflow-y:auto;touch-action:pan-y}
+.handheld #panel article *{touch-action:pan-y}
+.handheld #panel article button{min-height:42px}
+.handheld:has(#panel[style*="grid"]) #touch{visibility:hidden}
+@media(orientation:portrait){
+.handheld #buttons{max-width:calc(100vw - 145px);width:215px}
+.handheld #buttons button{padding:4px 5px}
+.handheld #drive{bottom:calc(var(--b) + 178px)}
+.handheld #prompt{bottom:calc(var(--b) + 249px);max-width:86%}
+.handheld #task{max-width:calc(100vw - 130px)}
+.handheld #stats{top:105px}
+.handheld #equip{top:151px}.handheld #equipHUD{top:200px}
+.handheld #shootBtn{bottom:calc(var(--b) + 175px)}
+.handheld .shopping article.boutique{width:90vw;max-height:58dvh}
+}
+#mission14{position:fixed;left:50%;transform:translateX(-50%);top:25%;z-index:3;min-height:46px;max-width:60vw;background:#ffca61;color:#102529;border:2px solid #fff0bc;border-radius:22px;box-shadow:0 4px 16px #0006;padding:10px 19px;font-size:14px}
+#mission14[hidden],body:has(#panel[style*="grid"]) #mission14{display:none}
+@media(orientation:portrait){#mission14{top:29%;font-size:13px}}@media(max-height:360px){#mission14{top:30%}}
+#rgSheet[hidden],#rgSheet [hidden],#rgAction[hidden],#rgLink[hidden]{display:none!important}
+#rgSheet{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;z-index:90;background:#071e27;color:#edf8f3;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font:14px Arial,sans-serif}
+#rgSheet header,#rgSheet footer{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;gap:8px;background:#081d25}
+#rgSheet header{border-bottom:1px solid #2a4951}#rgSheet footer{border-top:1px solid #2a4951}
+#rgSheet i{color:#f7b755;margin:0 6px}
+#rgSheet strong{font-size:21px;letter-spacing:-.3px}#rgSheet header strong{letter-spacing:1px}
+#rgSheet header>div+div,#rgSheet footer>div+div{display:flex;gap:7px;align-items:center;flex-shrink:0}
+#rgSheet small{display:block;color:#abcac9;margin-top:3px;font-size:13px}
+#rgSheet main{display:grid;grid-template-columns:1fr clamp(236px,24vw,310px);min-height:0}
+#rgSheet section{position:relative;min-width:0;min-height:0}
+#rgSheet button,#rgLink,#rgAction{border:1px solid #42616a;border-radius:10px;padding:10px 15px;min-height:42px;font:bold 14px Arial;background:#10323c;color:#e4fffa}
+#rgSheet button:active,#rgLink:active,#rgAction:active{background:#35666c}
+#rgSheet #rgGo{color:#6afad3;border-color:#50c4ad}#rgSheet #rgJump,#rgAction{background:#65f4cd;color:#042a2e}
+#rgSheet #rgClose{font-size:24px;padding:3px 12px}
+#rgSheet aside{display:flex;flex-direction:column;min-height:0;background:#0d2933;border-left:1px solid #264650}
+#rgQuery{user-select:text;-webkit-user-select:text;touch-action:manipulation;min-width:0;padding:12px;margin:12px;border-radius:9px;outline:none;border:1px solid #36525b;color:white;background:#091c24;font:16px Arial}
+#rgQuery::placeholder{color:#b4caca}
+#rgList{overflow:auto;touch-action:pan-y;flex:1}
+#rgSheet #rgList button{display:flex;width:100%;text-align:left;gap:9px;align-items:center;border:0;border-top:1px solid #193942;border-radius:0;padding:12px;background:none;touch-action:pan-y}
+#rgSheet #rgList button *{touch-action:pan-y}
+#rgSheet #rgList button span{font-size:12px;color:#8ab9be;min-width:17px}
+#rgSheet #rgList small{margin:0 0 0 auto;font-size:12px}
+#rgSheet #rgList button.on,#rgSheet #rgList button:hover{background:#1b484e;color:#79ffdb}
+#rgAtlas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+#rgTools{position:absolute;right:10px;top:10px;display:grid;gap:5px}
+#rgSheet #rgTools button{font-size:23px;width:42px;padding:2px;background:#061e29e8}
+#rgSheet #rgInfo{position:absolute;right:4px;bottom:2px;font-size:11px;min-height:25px;padding:3px 6px;background:#061e29c9;border:none}
+#rgCredits{position:absolute;left:8px;bottom:30px;max-width:min(90%,375px);max-height:80%;background:#081c26f7;padding:15px;border-radius:11px;font-size:13px;overflow:auto;touch-action:pan-y}
+#rgCredits *{touch-action:pan-y}#rgCredits a{color:#70edda}
+#rgLink{position:absolute;top:202px;left:22px;color:#78f3dc;padding:8px 13px;background:#08252bef}
+.handheld #rgLink{left:var(--l);top:150px;min-height:36px;font-size:12px;padding:7px 10px}
+#rgAction{position:fixed;left:50%;transform:translateX(-50%);top:27%;z-index:4}
+body:has(#panel[style*="grid"]) :is(#rgLink,#rgAction),body:has(#rgSheet:not([hidden])) #rgAction,body.regional #equipHUD,.flying #rgLink,.dueling #rgLink{display:none!important}
+@media(max-height:520px),(max-width:740px){
+#rgSheet header,#rgSheet footer{padding:6px 10px}
+#rgSheet strong{font-size:16px}#rgSheet small{font-size:11px}
+#rgSheet button{min-height:38px;font-size:12px;padding:7px 10px}
+#rgSheet main{grid-template-columns:1fr 202px}
+#rgSheet #rgList button{padding:9px 10px;gap:4px}
+#rgSheet #rgList button small{display:none}
+#rgQuery{margin:5px;padding:8px;font-size:14px}
+#rgSheet #rgTools button{width:34px;min-height:34px}
+#rgSheet #rgInfo{font-size:10px}
+#rgSheet #rgClose{padding:0 9px}
+}
+@media(max-height:360px) and (orientation:landscape){.handheld #rgLink{top:102px;left:calc(var(--l) + 145px)}#rgTools{grid-template-columns:auto auto}}
+@media(max-width:600px) and (orientation:portrait){
+#rgSheet main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) min(26dvh,204px)}
+#rgSheet #rgList{display:grid;grid-template-columns:1fr 1fr}
+#rgSheet footer{align-items:stretch;flex-direction:column}
+#rgSheet footer button{flex:1}
+#rgSheet header strong{font-size:14px}#rgSheet header small{font-size:10px}#rgSheet #rgList button{font-size:13px}
+#rgQuery{font-size:16px}
+}
+#rgSheet small{letter-spacing:0;font-weight:400}
+#rgSheet #rgList button{margin:0}
+.regional #task{max-width:44vw;white-space:pre-line}
+.regional #panel details,.regional #panel summary{touch-action:pan-y}
+#rgSheet.loading :is(main,footer){pointer-events:none;opacity:.6}
+#rgSheet header button,#rgSheet footer button{margin:0}
+#rgSheet header>div:first-child{min-width:0}
+@media (max-width:450px){#rgSheet header{gap:4px;padding:6px}#rgSheet header button{font-size:11px;padding:6px}#rgSheet header>div+div{gap:4px}#rgSheet #rgList button{overflow-wrap:anywhere;min-width:0}#rgSheet #rgList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#panel article.light18{display:block;color:#fffbef;width:min(94vw,480px);max-height:92dvh;background:linear-gradient(145deg,#19343dfc,#0d1d25fc 65%);border:1px solid #67939089;border-radius:20px;padding:24px;overflow:auto;text-align:left;scrollbar-width:thin}
+#panel .light18 small{letter-spacing:.14em;font-size:10px;font-weight:750;color:#92e1d1}
+#panel .light18 h1{font-size:clamp(24px,5vw,36px);line-height:1.04;margin:7px 0 20px;letter-spacing:-.04em}
+#panel .light18 p{font-size:14px;color:#c1d9d9;font-weight:600;margin:18px 0 8px}
+#panel .light18 .modes18,#panel .light18 .skies18{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#panel .light18 button{box-sizing:border-box;min-width:0;width:100%;margin:0;border-radius:10px;background:#ffffff0b;border:1px solid #ffffff35;font-weight:600;font-size:14px;padding:11px 2px;color:#f5fcfb;text-align:center;line-height:1.13}
+#panel .light18 .skies18 button::before{content:'';height:29px;display:block;border-radius:6px;margin:0 6px 9px;background:linear-gradient(165deg,#6799bc 10%,#ffdfa1)}
+#panel .skies18 button:nth-child(2)::before{background:linear-gradient(165deg,#2378d1,#c8eefe)}
+#panel .skies18 button:nth-child(3)::before{background:linear-gradient(165deg,#625c91,#f19a58 70%,#ffe8b6)}
+#panel .skies18 button:nth-child(4)::before{background:linear-gradient(165deg,#16305c,#817796 72%,#ee9979)}
+#panel .skies18 button:nth-child(5)::before{background:radial-gradient(circle at 73% 37%,#ffefe1 0 4%,transparent 5%),linear-gradient(165deg,#060d20,#244e76)}
+#panel .skies18 button:nth-child(6)::before{background:linear-gradient(165deg,#435c6e,#abb5b7)}
+#panel .light18 .sel18,#panel .light18 footer button{background:#96e6d3;border-color:#96e6d3;color:#0a2328}
+#panel .light18 footer{margin-top:19px}#panel .light18 button:hover{border-color:#9bffdf;filter:brightness(1.13)}
+@media(max-height:460px){#panel article.light18{padding:12px 19px;max-height:96dvh}#panel .light18 h1{font-size:22px;margin:4px 0 10px}#panel .light18 .skies18 button::before{height:13px;margin:0 6px 5px}#panel .light18 button{padding:9px 3px;font-size:13px}#panel .light18 p,#panel .light18 footer{margin-top:10px}}
+@media(max-width:390px){#panel article.light18{padding:18px 13px}#panel .light18 button{font-size:12px}}
 </style>
-<div id=wound style="pointer-events:none;position:fixed;inset:0;opacity:0;box-shadow:inset 0 0 100px 40px #ff321b"></div><div id=hud><button id=equip>G · Garage &amp; armes</button><div id=equipHUD></div><div id=aimDot hidden>⊕</div><div id=shootBtn hidden><button data-k=tir>Tir</button><button data-k=r>↻</button><button data-k=x>Ranger</button></div><div style="position:absolute;left:12px;bottom:4px;font-size:10px">© OpenStreetMap contributors · ODbL</div><div id=brand>9al3et <b>Lajded</b></div><div id=task>Préparation de Bab Diwan…</div><div id=stats></div><canvas width=340 height=340 id=map></canvas><div id=drive></div><div id=prompt></div></div>
-<div id=touch><div id=stick><div id=knob></div></div><div id=buttons><button data-k=b>Quartier</button><button data-k=t>Magasins</button><button id=outcar style="display:none" data-k=f>Sortir</button><button data-k=c>Vue</button><button data-k=p>☰</button><button data-k=e id=act>Agir</button><br><button data-k=" " id=jump>Saut</button><button data-k=s>▼</button><button data-k=w>▲</button></div></div>
+<div id=wound style="pointer-events:none;position:fixed;inset:0;opacity:0;box-shadow:inset 0 0 100px 40px #ff321b"></div><div id=hud><button id="rgLink">Wilaya</button><button id=equip>G · Garage &amp; armes</button><div id=equipHUD></div><div id=aimDot hidden>⊕</div><div id=shootBtn hidden><button data-k=tir>Tir</button><button data-k=r>↻</button><button data-k=x>Ranger</button></div><div style="position:absolute;left:12px;bottom:4px;font-size:10px">© OpenStreetMap contributors · ODbL</div><div id=brand>9al3et <b>Lajded</b></div><div id=task>Préparation de Bab Diwan…</div><div id=stats></div><canvas width=340 height=340 id=map></canvas><div id=drive></div><div id=prompt></div></div>
+<div id=touch><button id=screen13 aria-label="Plein écran">⛶</button><button id=motor13 data-k=r>Démarrer</button><div id=stick><div id=knob></div></div><div id=buttons><button data-k=b>Quartier</button><button data-k=t>Magasins</button><button id=outcar style="display:none" data-k=f>Sortir</button><button data-k=c>Vue</button><button data-k=p>☰</button><button data-k=e id=act>Agir</button><br><button data-k=" " id=jump>Saut</button><button data-k=s>▼</button><button data-k=w>▲</button></div></div>
 <div id=panel style="display:none"></div>
+<button id="rgAction" hidden></button><div id="rgSheet" hidden role="dialog" aria-label="Carte de la wilaya de Sfax">
+ <header><div><strong>SFAX <i> / </i> <span lang="ar">صفاقس</span></strong><small id="rgCount">Chargement de la carte…</small></div><div><button id="rgStop" hidden>× GPS</button><button id="rgHome">Plan du quartier</button><button id="rgClose" aria-label="Fermer">×</button></div></header>
+ <main><section><canvas id="rgAtlas"></canvas><div id="rgTools"><button aria-label="Zoom avant" id="rgIn">+</button><button aria-label="Zoom arrière" id="rgOut">−</button><button aria-label="Ma position" id="rgLocate">◎</button><button aria-label="Toute la wilaya" id="rgFit">⛶</button></div>
+ <button id="rgLayer16" type="button" style="position:absolute;left:12px;top:12px;z-index:2;background:#183c42;color:white;border:1px solid #6fa49c;padding:8px 12px;border-radius:6px">Satellite</button><button id="rgInfo" aria-label="Sources">© OSM · Copernicus · EOX ⓘ</button>
+ <div id="rgCredits" hidden><b>Carte régionale • V19</b><p>© Contributeurs OpenStreetMap, Geofabrik 28/12/2026, ODbL 1.0. Limites indicatives geoBoundaries gbOpen TUN ADM2 2017. UTM 32N, 1 unité = 1 m. Empreintes des bâtiments OSM extrudées, hauteurs estimées sauf niveaux renseignés; routes à largeurs conventionnelles, décors et quartier des missions artistiques.</p><p>Relief 40 m rééchantillonné : produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p><p>EOxCloudless <a href="https://cloudless.eox.at">cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016) — <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Acquisition 30/12/2026, reprojection et rééchantillonnage en 40 m, compression JPEG.</p><p><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · <a href="https://registry.opendata.aws/copernicus-dem/">Copernicus DEM</a> · <a href="https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf">Licence DEM</a></p><p><button id="rgDownload">Exporter routes ODbL</button><button id="rgFoot16">Exporter empreintes ODbL</button></p></div>
+ </section><aside><input id="rgQuery" type="search" placeholder="Rechercher un lieu…" autocomplete="off" aria-label="Rechercher un lieu"><div id="rgList"></div></aside></main>
+ <footer><div><strong id="rgName">Wilaya de Sfax</strong><small id="rgMeta">Chargement…</small></div><div><button id="rgGo">GPS</button><button id="rgJump">Voyage rapide</button></div></footer>
+</div>
 <script>const sfWalls=[];
 /*! howler.js v2.2.4 | (c) 2013-2020, James Simpson of GoldFire Studios | MIT License | howlerjs.com */
 !function(){"use strict";var e=function(){this.init()};e.prototype={init:function(){var e=this||n;return e._counter=1e3,e._html5AudioPool=[],e.html5PoolSize=10,e._codecs={},e._howls=[],e._muted=!1,e._volume=1,e._canPlayEvent="canplaythrough",e._navigator="undefined"!=typeof window&&window.navigator?window.navigator:null,e.masterGain=null,e.noAudio=!1,e.usingWebAudio=!0,e.autoSuspend=!0,e.ctx=null,e.autoUnlock=!0,e._setup(),e},volume:function(e){var o=this||n;if(e=parseFloat(e),o.ctx||_(),void 0!==e&&e>=0&&e<=1){if(o._volume=e,o._muted)return o;o.usingWebAudio&&o.masterGain.gain.setValueAtTime(e,n.ctx.currentTime);for(var t=0;t<o._howls.length;t++)if(!o._howls[t]._webAudio)for(var r=o._howls[t]._getSoundIds(),a=0;a<r.length;a++){var u=o._howls[t]._soundById(r[a]);u&&u._node&&(u._node.volume=u._volume*e)}return o}return o._volume},mute:function(e){var o=this||n;o.ctx||_(),o._muted=e,o.usingWebAudio&&o.masterGain.gain.setValueAtTime(e?0:o._volume,n.ctx.currentTime);for(var t=0;t<o._howls.length;t++)if(!o._howls[t]._webAudio)for(var r=o._howls[t]._getSoundIds(),a=0;a<r.length;a++){var u=o._howls[t]._soundById(r[a]);u&&u._node&&(u._node.muted=!!e||u._muted)}return o},stop:function(){for(var e=this||n,o=0;o<e._howls.length;o++)e._howls[o].stop();return e},unload:function(){for(var e=this||n,o=e._howls.length-1;o>=0;o--)e._howls[o].unload();return e.usingWebAudio&&e.ctx&&void 0!==e.ctx.close&&(e.ctx.close(),e.ctx=null,_()),e},codecs:function(e){return(this||n)._codecs[e.replace(/^x-/,"")]},_setup:function(){var e=this||n;if(e.state=e.ctx?e.ctx.state||"suspended":"suspended",e._autoSuspend(),!e.usingWebAudio)if("undefined"!=typeof Audio)try{var o=new Audio;void 0===o.oncanplaythrough&&(e._canPlayEvent="canplay")}catch(n){e.noAudio=!0}else e.noAudio=!0;try{var o=new Audio;o.muted&&(e.noAudio=!0)}catch(e){}return e.noAudio||e._setupCodecs(),e},_setupCodecs:function(){var e=this||n,o=null;try{o="undefined"!=typeof Audio?new Audio:null}catch(n){return e}if(!o||"function"!=typeof o.canPlayType)return e;var t=o.canPlayType("audio/mpeg;").replace(/^no$/,""),r=e._navigator?e._navigator.userAgent:"",a=r.match(/OPR\/(\d+)/g),u=a&&parseInt(a[0].split("/")[1],10)<33,d=-1!==r.indexOf("Safari")&&-1===r.indexOf("Chrome"),i=r.match(/Version\/(.*?) /),_=d&&i&&parseInt(i[1],10)<15;return e._codecs={mp3:!(u||!t&&!o.canPlayType("audio/mp3;").replace(/^no$/,"")),mpeg:!!t,opus:!!o.canPlayType('audio/ogg; codecs="opus"').replace(/^no$/,""),ogg:!!o.canPlayType('audio/ogg; codecs="vorbis"').replace(/^no$/,""),oga:!!o.canPlayType('audio/ogg; codecs="vorbis"').replace(/^no$/,""),wav:!!(o.canPlayType('audio/wav; codecs="1"')||o.canPlayType("audio/wav")).replace(/^no$/,""),aac:!!o.canPlayType("audio/aac;").replace(/^no$/,""),caf:!!o.canPlayType("audio/x-caf;").replace(/^no$/,""),m4a:!!(o.canPlayType("audio/x-m4a;")||o.canPlayType("audio/m4a;")||o.canPlayType("audio/aac;")).replace(/^no$/,""),m4b:!!(o.canPlayType("audio/x-m4b;")||o.canPlayType("audio/m4b;")||o.canPlayType("audio/aac;")).replace(/^no$/,""),mp4:!!(o.canPlayType("audio/x-mp4;")||o.canPlayType("audio/mp4;")||o.canPlayType("audio/aac;")).replace(/^no$/,""),weba:!(_||!o.canPlayType('audio/webm; codecs="vorbis"').replace(/^no$/,"")),webm:!(_||!o.canPlayType('audio/webm; codecs="vorbis"').replace(/^no$/,"")),dolby:!!o.canPlayType('audio/mp4; codecs="ec-3"').replace(/^no$/,""),flac:!!(o.canPlayType("audio/x-flac;")||o.canPlayType("audio/flac;")).replace(/^no$/,"")},e},_unlockAudio:function(){var e=this||n;if(!e._audioUnlocked&&e.ctx){e._audioUnlocked=!1,e.autoUnlock=!1,e._mobileUnloaded||44100===e.ctx.sampleRate||(e._mobileUnloaded=!0,e.unload()),e._scratchBuffer=e.ctx.createBuffer(1,1,22050);var o=function(n){for(;e._html5AudioPool.length<e.html5PoolSize;)try{var t=new Audio;t._unlocked=!0,e._releaseHtml5Audio(t)}catch(n){e.noAudio=!0;break}for(var r=0;r<e._howls.length;r++)if(!e._howls[r]._webAudio)for(var a=e._howls[r]._getSoundIds(),u=0;u<a.length;u++){var d=e._howls[r]._soundById(a[u]);d&&d._node&&!d._node._unlocked&&(d._node._unlocked=!0,d._node.load())}e._autoResume();var i=e.ctx.createBufferSource();i.buffer=e._scratchBuffer,i.connect(e.ctx.destination),void 0===i.start?i.noteOn(0):i.start(0),"function"==typeof e.ctx.resume&&e.ctx.resume(),i.onended=function(){i.disconnect(0),e._audioUnlocked=!0,document.removeEventListener("touchstart",o,!0),document.removeEventListener("touchend",o,!0),document.removeEventListener("click",o,!0),document.removeEventListener("keydown",o,!0);for(var n=0;n<e._howls.length;n++)e._howls[n]._emit("unlock")}};return document.addEventListener("touchstart",o,!0),document.addEventListener("touchend",o,!0),document.addEventListener("click",o,!0),document.addEventListener("keydown",o,!0),e}},_obtainHtml5Audio:function(){var e=this||n;if(e._html5AudioPool.length)return e._html5AudioPool.pop();var o=(new Audio).play();return o&&"undefined"!=typeof Promise&&(o instanceof Promise||"function"==typeof o.then)&&o.catch(function(){console.warn("HTML5 Audio pool exhausted, returning potentially locked audio object.")}),new Audio},_releaseHtml5Audio:function(e){var o=this||n;return e._unlocked&&o._html5AudioPool.push(e),o},_autoSuspend:function(){var e=this;if(e.autoSuspend&&e.ctx&&void 0!==e.ctx.suspend&&n.usingWebAudio){for(var o=0;o<e._howls.length;o++)if(e._howls[o]._webAudio)for(var t=0;t<e._howls[o]._sounds.length;t++)if(!e._howls[o]._sounds[t]._paused)return e;return e._suspendTimer&&clearTimeout(e._suspendTimer),e._suspendTimer=setTimeout(function(){if(e.autoSuspend){e._suspendTimer=null,e.state="suspending";var n=function(){e.state="suspended",e._resumeAfterSuspend&&(delete e._resumeAfterSuspend,e._autoResume())};e.ctx.suspend().then(n,n)}},3e4),e}},_autoResume:function(){var e=this;if(e.ctx&&void 0!==e.ctx.resume&&n.usingWebAudio)return"running"===e.state&&"interrupted"!==e.ctx.state&&e._suspendTimer?(clearTimeout(e._suspendTimer),e._suspendTimer=null):"suspended"===e.state||"running"===e.state&&"interrupted"===e.ctx.state?(e.ctx.resume().then(function(){e.state="running";for(var n=0;n<e._howls.length;n++)e._howls[n]._emit("resume")}),e._suspendTimer&&(clearTimeout(e._suspendTimer),e._suspendTimer=null)):"suspending"===e.state&&(e._resumeAfterSuspend=!0),e}};var n=new e,o=function(e){var n=this;if(!e.src||0===e.src.length)return void console.error("An array of source files must be passed with any new Howl.");n.init(e)};o.prototype={init:function(e){var o=this;return n.ctx||_(),o._autoplay=e.autoplay||!1,o._format="string"!=typeof e.format?e.format:[e.format],o._html5=e.html5||!1,o._muted=e.mute||!1,o._loop=e.loop||!1,o._pool=e.pool||5,o._preload="boolean"!=typeof e.preload&&"metadata"!==e.preload||e.preload,o._rate=e.rate||1,o._sprite=e.sprite||{},o._src="string"!=typeof e.src?e.src:[e.src],o._volume=void 0!==e.volume?e.volume:1,o._xhr={method:e.xhr&&e.xhr.method?e.xhr.method:"GET",headers:e.xhr&&e.xhr.headers?e.xhr.headers:null,withCredentials:!(!e.xhr||!e.xhr.withCredentials)&&e.xhr.withCredentials},o._duration=0,o._state="unloaded",o._sounds=[],o._endTimers={},o._queue=[],o._playLock=!1,o._onend=e.onend?[{fn:e.onend}]:[],o._onfade=e.onfade?[{fn:e.onfade}]:[],o._onload=e.onload?[{fn:e.onload}]:[],o._onloaderror=e.onloaderror?[{fn:e.onloaderror}]:[],o._onplayerror=e.onplayerror?[{fn:e.onplayerror}]:[],o._onpause=e.onpause?[{fn:e.onpause}]:[],o._onplay=e.onplay?[{fn:e.onplay}]:[],o._onstop=e.onstop?[{fn:e.onstop}]:[],o._onmute=e.onmute?[{fn:e.onmute}]:[],o._onvolume=e.onvolume?[{fn:e.onvolume}]:[],o._onrate=e.onrate?[{fn:e.onrate}]:[],o._onseek=e.onseek?[{fn:e.onseek}]:[],o._onunlock=e.onunlock?[{fn:e.onunlock}]:[],o._onresume=[],o._webAudio=n.usingWebAudio&&!o._html5,void 0!==n.ctx&&n.ctx&&n.autoUnlock&&n._unlockAudio(),n._howls.push(o),o._autoplay&&o._queue.push({event:"play",action:function(){o.play()}}),o._preload&&"none"!==o._preload&&o.load(),o},load:function(){var e=this,o=null;if(n.noAudio)return void e._emit("loaderror",null,"No audio support.");"string"==typeof e._src&&(e._src=[e._src]);for(var r=0;r<e._src.length;r++){var u,d;if(e._format&&e._format[r])u=e._format[r];else{if("string"!=typeof(d=e._src[r])){e._emit("loaderror",null,"Non-string found in selected audio sources - ignoring.");continue}u=/^data:audio\/([^;,]+);/i.exec(d),u||(u=/\.([^.]+)$/.exec(d.split("?",1)[0])),u&&(u=u[1].toLowerCase())}if(u||console.warn('No file extension was found. Consider using the "format" property or specify an extension.'),u&&n.codecs(u)){o=e._src[r];break}}return o?(e._src=o,e._state="loading","https:"===window.location.protocol&&"http:"===o.slice(0,5)&&(e._html5=!0,e._webAudio=!1),new t(e),e._webAudio&&a(e),e):void e._emit("loaderror",null,"No codec support for selected audio sources.")},play:function(e,o){var t=this,r=null;if("number"==typeof e)r=e,e=null;else{if("string"==typeof e&&"loaded"===t._state&&!t._sprite[e])return null;if(void 0===e&&(e="__default",!t._playLock)){for(var a=0,u=0;u<t._sounds.length;u++)t._sounds[u]._paused&&!t._sounds[u]._ended&&(a++,r=t._sounds[u]._id);1===a?e=null:r=null}}var d=r?t._soundById(r):t._inactiveSound();if(!d)return null;if(r&&!e&&(e=d._sprite||"__default"),"loaded"!==t._state){d._sprite=e,d._ended=!1;var i=d._id;return t._queue.push({event:"play",action:function(){t.play(i)}}),i}if(r&&!d._paused)return o||t._loadQueue("play"),d._id;t._webAudio&&n._autoResume();var _=Math.max(0,d._seek>0?d._seek:t._sprite[e][0]/1e3),s=Math.max(0,(t._sprite[e][0]+t._sprite[e][1])/1e3-_),l=1e3*s/Math.abs(d._rate),c=t._sprite[e][0]/1e3,f=(t._sprite[e][0]+t._sprite[e][1])/1e3;d._sprite=e,d._ended=!1;var p=function(){d._paused=!1,d._seek=_,d._start=c,d._stop=f,d._loop=!(!d._loop&&!t._sprite[e][2])};if(_>=f)return void t._ended(d);var m=d._node;if(t._webAudio){var v=function(){t._playLock=!1,p(),t._refreshBuffer(d);var e=d._muted||t._muted?0:d._volume;m.gain.setValueAtTime(e,n.ctx.currentTime),d._playStart=n.ctx.currentTime,void 0===m.bufferSource.start?d._loop?m.bufferSource.noteGrainOn(0,_,86400):m.bufferSource.noteGrainOn(0,_,s):d._loop?m.bufferSource.start(0,_,86400):m.bufferSource.start(0,_,s),l!==1/0&&(t._endTimers[d._id]=setTimeout(t._ended.bind(t,d),l)),o||setTimeout(function(){t._emit("play",d._id),t._loadQueue()},0)};"running"===n.state&&"interrupted"!==n.ctx.state?v():(t._playLock=!0,t.once("resume",v),t._clearTimer(d._id))}else{var h=function(){m.currentTime=_,m.muted=d._muted||t._muted||n._muted||m.muted,m.volume=d._volume*n.volume(),m.playbackRate=d._rate;try{var r=m.play();if(r&&"undefined"!=typeof Promise&&(r instanceof Promise||"function"==typeof r.then)?(t._playLock=!0,p(),r.then(function(){t._playLock=!1,m._unlocked=!0,o?t._loadQueue():t._emit("play",d._id)}).catch(function(){t._playLock=!1,t._emit("playerror",d._id,"Playback was unable to start. This is most commonly an issue on mobile devices and Chrome where playback was not within a user interaction."),d._ended=!0,d._paused=!0})):o||(t._playLock=!1,p(),t._emit("play",d._id)),m.playbackRate=d._rate,m.paused)return void t._emit("playerror",d._id,"Playback was unable to start. This is most commonly an issue on mobile devices and Chrome where playback was not within a user interaction.");"__default"!==e||d._loop?t._endTimers[d._id]=setTimeout(t._ended.bind(t,d),l):(t._endTimers[d._id]=function(){t._ended(d),m.removeEventListener("ended",t._endTimers[d._id],!1)},m.addEventListener("ended",t._endTimers[d._id],!1))}catch(e){t._emit("playerror",d._id,e)}};"data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA"===m.src&&(m.src=t._src,m.load());var y=window&&window.ejecta||!m.readyState&&n._navigator.isCocoonJS;if(m.readyState>=3||y)h();else{t._playLock=!0,t._state="loading";var g=function(){t._state="loaded",h(),m.removeEventListener(n._canPlayEvent,g,!1)};m.addEventListener(n._canPlayEvent,g,!1),t._clearTimer(d._id)}}return d._id},pause:function(e){var n=this;if("loaded"!==n._state||n._playLock)return n._queue.push({event:"pause",action:function(){n.pause(e)}}),n;for(var o=n._getSoundIds(e),t=0;t<o.length;t++){n._clearTimer(o[t]);var r=n._soundById(o[t]);if(r&&!r._paused&&(r._seek=n.seek(o[t]),r._rateSeek=0,r._paused=!0,n._stopFade(o[t]),r._node))if(n._webAudio){if(!r._node.bufferSource)continue;void 0===r._node.bufferSource.stop?r._node.bufferSource.noteOff(0):r._node.bufferSource.stop(0),n._cleanBuffer(r._node)}else isNaN(r._node.duration)&&r._node.duration!==1/0||r._node.pause();arguments[1]||n._emit("pause",r?r._id:null)}return n},stop:function(e,n){var o=this;if("loaded"!==o._state||o._playLock)return o._queue.push({event:"stop",action:function(){o.stop(e)}}),o;for(var t=o._getSoundIds(e),r=0;r<t.length;r++){o._clearTimer(t[r]);var a=o._soundById(t[r]);a&&(a._seek=a._start||0,a._rateSeek=0,a._paused=!0,a._ended=!0,o._stopFade(t[r]),a._node&&(o._webAudio?a._node.bufferSource&&(void 0===a._node.bufferSource.stop?a._node.bufferSource.noteOff(0):a._node.bufferSource.stop(0),o._cleanBuffer(a._node)):isNaN(a._node.duration)&&a._node.duration!==1/0||(a._node.currentTime=a._start||0,a._node.pause(),a._node.duration===1/0&&o._clearSound(a._node))),n||o._emit("stop",a._id))}return o},mute:function(e,o){var t=this;if("loaded"!==t._state||t._playLock)return t._queue.push({event:"mute",action:function(){t.mute(e,o)}}),t;if(void 0===o){if("boolean"!=typeof e)return t._muted;t._muted=e}for(var r=t._getSoundIds(o),a=0;a<r.length;a++){var u=t._soundById(r[a]);u&&(u._muted=e,u._interval&&t._stopFade(u._id),t._webAudio&&u._node?u._node.gain.setValueAtTime(e?0:u._volume,n.ctx.currentTime):u._node&&(u._node.muted=!!n._muted||e),t._emit("mute",u._id))}return t},volume:function(){var e,o,t=this,r=arguments;if(0===r.length)return t._volume;if(1===r.length||2===r.length&&void 0===r[1]){t._getSoundIds().indexOf(r[0])>=0?o=parseInt(r[0],10):e=parseFloat(r[0])}else r.length>=2&&(e=parseFloat(r[0]),o=parseInt(r[1],10));var a;if(!(void 0!==e&&e>=0&&e<=1))return a=o?t._soundById(o):t._sounds[0],a?a._volume:0;if("loaded"!==t._state||t._playLock)return t._queue.push({event:"volume",action:function(){t.volume.apply(t,r)}}),t;void 0===o&&(t._volume=e),o=t._getSoundIds(o);for(var u=0;u<o.length;u++)(a=t._soundById(o[u]))&&(a._volume=e,r[2]||t._stopFade(o[u]),t._webAudio&&a._node&&!a._muted?a._node.gain.setValueAtTime(e,n.ctx.currentTime):a._node&&!a._muted&&(a._node.volume=e*n.volume()),t._emit("volume",a._id));return t},fade:function(e,o,t,r){var a=this;if("loaded"!==a._state||a._playLock)return a._queue.push({event:"fade",action:function(){a.fade(e,o,t,r)}}),a;e=Math.min(Math.max(0,parseFloat(e)),1),o=Math.min(Math.max(0,parseFloat(o)),1),t=parseFloat(t),a.volume(e,r);for(var u=a._getSoundIds(r),d=0;d<u.length;d++){var i=a._soundById(u[d]);if(i){if(r||a._stopFade(u[d]),a._webAudio&&!i._muted){var _=n.ctx.currentTime,s=_+t/1e3;i._volume=e,i._node.gain.setValueAtTime(e,_),i._node.gain.linearRampToValueAtTime(o,s)}a._startFadeInterval(i,e,o,t,u[d],void 0===r)}}return a},_startFadeInterval:function(e,n,o,t,r,a){var u=this,d=n,i=o-n,_=Math.abs(i/.01),s=Math.max(4,_>0?t/_:t),l=Date.now();e._fadeTo=o,e._interval=setInterval(function(){var r=(Date.now()-l)/t;l=Date.now(),d+=i*r,d=Math.round(100*d)/100,d=i<0?Math.max(o,d):Math.min(o,d),u._webAudio?e._volume=d:u.volume(d,e._id,!0),a&&(u._volume=d),(o<n&&d<=o||o>n&&d>=o)&&(clearInterval(e._interval),e._interval=null,e._fadeTo=null,u.volume(o,e._id),u._emit("fade",e._id))},s)},_stopFade:function(e){var o=this,t=o._soundById(e);return t&&t._interval&&(o._webAudio&&t._node.gain.cancelScheduledValues(n.ctx.currentTime),clearInterval(t._interval),t._interval=null,o.volume(t._fadeTo,e),t._fadeTo=null,o._emit("fade",e)),o},loop:function(){var e,n,o,t=this,r=arguments;if(0===r.length)return t._loop;if(1===r.length){if("boolean"!=typeof r[0])return!!(o=t._soundById(parseInt(r[0],10)))&&o._loop;e=r[0],t._loop=e}else 2===r.length&&(e=r[0],n=parseInt(r[1],10));for(var a=t._getSoundIds(n),u=0;u<a.length;u++)(o=t._soundById(a[u]))&&(o._loop=e,t._webAudio&&o._node&&o._node.bufferSource&&(o._node.bufferSource.loop=e,e&&(o._node.bufferSource.loopStart=o._start||0,o._node.bufferSource.loopEnd=o._stop,t.playing(a[u])&&(t.pause(a[u],!0),t.play(a[u],!0)))));return t},rate:function(){var e,o,t=this,r=arguments;if(0===r.length)o=t._sounds[0]._id;else if(1===r.length){var a=t._getSoundIds(),u=a.indexOf(r[0]);u>=0?o=parseInt(r[0],10):e=parseFloat(r[0])}else 2===r.length&&(e=parseFloat(r[0]),o=parseInt(r[1],10));var d;if("number"!=typeof e)return d=t._soundById(o),d?d._rate:t._rate;if("loaded"!==t._state||t._playLock)return t._queue.push({event:"rate",action:function(){t.rate.apply(t,r)}}),t;void 0===o&&(t._rate=e),o=t._getSoundIds(o);for(var i=0;i<o.length;i++)if(d=t._soundById(o[i])){t.playing(o[i])&&(d._rateSeek=t.seek(o[i]),d._playStart=t._webAudio?n.ctx.currentTime:d._playStart),d._rate=e,t._webAudio&&d._node&&d._node.bufferSource?d._node.bufferSource.playbackRate.setValueAtTime(e,n.ctx.currentTime):d._node&&(d._node.playbackRate=e);var _=t.seek(o[i]),s=(t._sprite[d._sprite][0]+t._sprite[d._sprite][1])/1e3-_,l=1e3*s/Math.abs(d._rate);!t._endTimers[o[i]]&&d._paused||(t._clearTimer(o[i]),t._endTimers[o[i]]=setTimeout(t._ended.bind(t,d),l)),t._emit("rate",d._id)}return t},seek:function(){var e,o,t=this,r=arguments;if(0===r.length)t._sounds.length&&(o=t._sounds[0]._id);else if(1===r.length){var a=t._getSoundIds(),u=a.indexOf(r[0]);u>=0?o=parseInt(r[0],10):t._sounds.length&&(o=t._sounds[0]._id,e=parseFloat(r[0]))}else 2===r.length&&(e=parseFloat(r[0]),o=parseInt(r[1],10));if(void 0===o)return 0;if("number"==typeof e&&("loaded"!==t._state||t._playLock))return t._queue.push({event:"seek",action:function(){t.seek.apply(t,r)}}),t;var d=t._soundById(o);if(d){if(!("number"==typeof e&&e>=0)){if(t._webAudio){var i=t.playing(o)?n.ctx.currentTime-d._playStart:0,_=d._rateSeek?d._rateSeek-d._seek:0;return d._seek+(_+i*Math.abs(d._rate))}return d._node.currentTime}var s=t.playing(o);s&&t.pause(o,!0),d._seek=e,d._ended=!1,t._clearTimer(o),t._webAudio||!d._node||isNaN(d._node.duration)||(d._node.currentTime=e);var l=function(){s&&t.play(o,!0),t._emit("seek",o)};if(s&&!t._webAudio){var c=function(){t._playLock?setTimeout(c,0):l()};setTimeout(c,0)}else l()}return t},playing:function(e){var n=this;if("number"==typeof e){var o=n._soundById(e);return!!o&&!o._paused}for(var t=0;t<n._sounds.length;t++)if(!n._sounds[t]._paused)return!0;return!1},duration:function(e){var n=this,o=n._duration,t=n._soundById(e);return t&&(o=n._sprite[t._sprite][1]/1e3),o},state:function(){return this._state},unload:function(){for(var e=this,o=e._sounds,t=0;t<o.length;t++)o[t]._paused||e.stop(o[t]._id),e._webAudio||(e._clearSound(o[t]._node),o[t]._node.removeEventListener("error",o[t]._errorFn,!1),o[t]._node.removeEventListener(n._canPlayEvent,o[t]._loadFn,!1),o[t]._node.removeEventListener("ended",o[t]._endFn,!1),n._releaseHtml5Audio(o[t]._node)),delete o[t]._node,e._clearTimer(o[t]._id);var a=n._howls.indexOf(e);a>=0&&n._howls.splice(a,1);var u=!0;for(t=0;t<n._howls.length;t++)if(n._howls[t]._src===e._src||e._src.indexOf(n._howls[t]._src)>=0){u=!1;break}return r&&u&&delete r[e._src],n.noAudio=!1,e._state="unloaded",e._sounds=[],e=null,null},on:function(e,n,o,t){var r=this,a=r["_on"+e];return"function"==typeof n&&a.push(t?{id:o,fn:n,once:t}:{id:o,fn:n}),r},off:function(e,n,o){var t=this,r=t["_on"+e],a=0;if("number"==typeof n&&(o=n,n=null),n||o)for(a=0;a<r.length;a++){var u=o===r[a].id;if(n===r[a].fn&&u||!n&&u){r.splice(a,1);break}}else if(e)t["_on"+e]=[];else{var d=Object.keys(t);for(a=0;a<d.length;a++)0===d[a].indexOf("_on")&&Array.isArray(t[d[a]])&&(t[d[a]]=[])}return t},once:function(e,n,o){var t=this;return t.on(e,n,o,1),t},_emit:function(e,n,o){for(var t=this,r=t["_on"+e],a=r.length-1;a>=0;a--)r[a].id&&r[a].id!==n&&"load"!==e||(setTimeout(function(e){e.call(this,n,o)}.bind(t,r[a].fn),0),r[a].once&&t.off(e,r[a].fn,r[a].id));return t._loadQueue(e),t},_loadQueue:function(e){var n=this;if(n._queue.length>0){var o=n._queue[0];o.event===e&&(n._queue.shift(),n._loadQueue()),e||o.action()}return n},_ended:function(e){var o=this,t=e._sprite;if(!o._webAudio&&e._node&&!e._node.paused&&!e._node.ended&&e._node.currentTime<e._stop)return setTimeout(o._ended.bind(o,e),100),o;var r=!(!e._loop&&!o._sprite[t][2]);if(o._emit("end",e._id),!o._webAudio&&r&&o.stop(e._id,!0).play(e._id),o._webAudio&&r){o._emit("play",e._id),e._seek=e._start||0,e._rateSeek=0,e._playStart=n.ctx.currentTime;var a=1e3*(e._stop-e._start)/Math.abs(e._rate);o._endTimers[e._id]=setTimeout(o._ended.bind(o,e),a)}return o._webAudio&&!r&&(e._paused=!0,e._ended=!0,e._seek=e._start||0,e._rateSeek=0,o._clearTimer(e._id),o._cleanBuffer(e._node),n._autoSuspend()),o._webAudio||r||o.stop(e._id,!0),o},_clearTimer:function(e){var n=this;if(n._endTimers[e]){if("function"!=typeof n._endTimers[e])clearTimeout(n._endTimers[e]);else{var o=n._soundById(e);o&&o._node&&o._node.removeEventListener("ended",n._endTimers[e],!1)}delete n._endTimers[e]}return n},_soundById:function(e){for(var n=this,o=0;o<n._sounds.length;o++)if(e===n._sounds[o]._id)return n._sounds[o];return null},_inactiveSound:function(){var e=this;e._drain();for(var n=0;n<e._sounds.length;n++)if(e._sounds[n]._ended)return e._sounds[n].reset();return new t(e)},_drain:function(){var e=this,n=e._pool,o=0,t=0;if(!(e._sounds.length<n)){for(t=0;t<e._sounds.length;t++)e._sounds[t]._ended&&o++;for(t=e._sounds.length-1;t>=0;t--){if(o<=n)return;e._sounds[t]._ended&&(e._webAudio&&e._sounds[t]._node&&e._sounds[t]._node.disconnect(0),e._sounds.splice(t,1),o--)}}},_getSoundIds:function(e){var n=this;if(void 0===e){for(var o=[],t=0;t<n._sounds.length;t++)o.push(n._sounds[t]._id);return o}return[e]},_refreshBuffer:function(e){var o=this;return e._node.bufferSource=n.ctx.createBufferSource(),e._node.bufferSource.buffer=r[o._src],e._panner?e._node.bufferSource.connect(e._panner):e._node.bufferSource.connect(e._node),e._node.bufferSource.loop=e._loop,e._loop&&(e._node.bufferSource.loopStart=e._start||0,e._node.bufferSource.loopEnd=e._stop||0),e._node.bufferSource.playbackRate.setValueAtTime(e._rate,n.ctx.currentTime),o},_cleanBuffer:function(e){var o=this,t=n._navigator&&n._navigator.vendor.indexOf("Apple")>=0;if(!e.bufferSource)return o;if(n._scratchBuffer&&e.bufferSource&&(e.bufferSource.onended=null,e.bufferSource.disconnect(0),t))try{e.bufferSource.buffer=n._scratchBuffer}catch(e){}return e.bufferSource=null,o},_clearSound:function(e){/MSIE |Trident\//.test(n._navigator&&n._navigator.userAgent)||(e.src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA")}};var t=function(e){this._parent=e,this.init()};t.prototype={init:function(){var e=this,o=e._parent;return e._muted=o._muted,e._loop=o._loop,e._volume=o._volume,e._rate=o._rate,e._seek=0,e._paused=!0,e._ended=!0,e._sprite="__default",e._id=++n._counter,o._sounds.push(e),e.create(),e},create:function(){var e=this,o=e._parent,t=n._muted||e._muted||e._parent._muted?0:e._volume;return o._webAudio?(e._node=void 0===n.ctx.createGain?n.ctx.createGainNode():n.ctx.createGain(),e._node.gain.setValueAtTime(t,n.ctx.currentTime),e._node.paused=!0,e._node.connect(n.masterGain)):n.noAudio||(e._node=n._obtainHtml5Audio(),e._errorFn=e._errorListener.bind(e),e._node.addEventListener("error",e._errorFn,!1),e._loadFn=e._loadListener.bind(e),e._node.addEventListener(n._canPlayEvent,e._loadFn,!1),e._endFn=e._endListener.bind(e),e._node.addEventListener("ended",e._endFn,!1),e._node.src=o._src,e._node.preload=!0===o._preload?"auto":o._preload,e._node.volume=t*n.volume(),e._node.load()),e},reset:function(){var e=this,o=e._parent;return e._muted=o._muted,e._loop=o._loop,e._volume=o._volume,e._rate=o._rate,e._seek=0,e._rateSeek=0,e._paused=!0,e._ended=!0,e._sprite="__default",e._id=++n._counter,e},_errorListener:function(){var e=this;e._parent._emit("loaderror",e._id,e._node.error?e._node.error.code:0),e._node.removeEventListener("error",e._errorFn,!1)},_loadListener:function(){var e=this,o=e._parent;o._duration=Math.ceil(10*e._node.duration)/10,0===Object.keys(o._sprite).length&&(o._sprite={__default:[0,1e3*o._duration]}),"loaded"!==o._state&&(o._state="loaded",o._emit("load"),o._loadQueue()),e._node.removeEventListener(n._canPlayEvent,e._loadFn,!1)},_endListener:function(){var e=this,n=e._parent;n._duration===1/0&&(n._duration=Math.ceil(10*e._node.duration)/10,n._sprite.__default[1]===1/0&&(n._sprite.__default[1]=1e3*n._duration),n._ended(e)),e._node.removeEventListener("ended",e._endFn,!1)}};var r={},a=function(e){var n=e._src;if(r[n])return e._duration=r[n].duration,void i(e);if(/^data:[^;]+;base64,/.test(n)){for(var o=atob(n.split(",")[1]),t=new Uint8Array(o.length),a=0;a<o.length;++a)t[a]=o.charCodeAt(a);d(t.buffer,e)}else{var _=new XMLHttpRequest;_.open(e._xhr.method,n,!0),_.withCredentials=e._xhr.withCredentials,_.responseType="arraybuffer",e._xhr.headers&&Object.keys(e._xhr.headers).forEach(function(n){_.setRequestHeader(n,e._xhr.headers[n])}),_.onload=function(){var n=(_.status+"")[0];if("0"!==n&&"2"!==n&&"3"!==n)return void e._emit("loaderror",null,"Failed loading audio file with status: "+_.status+".");d(_.response,e)},_.onerror=function(){e._webAudio&&(e._html5=!0,e._webAudio=!1,e._sounds=[],delete r[n],e.load())},u(_)}},u=function(e){try{e.send()}catch(n){e.onerror()}},d=function(e,o){var t=function(){o._emit("loaderror",null,"Decoding audio data failed.")},a=function(e){e&&o._sounds.length>0?(r[o._src]=e,i(o,e)):t()};"undefined"!=typeof Promise&&1===n.ctx.decodeAudioData.length?n.ctx.decodeAudioData(e).then(a).catch(t):n.ctx.decodeAudioData(e,a,t)},i=function(e,n){n&&!e._duration&&(e._duration=n.duration),0===Object.keys(e._sprite).length&&(e._sprite={__default:[0,1e3*e._duration]}),"loaded"!==e._state&&(e._state="loaded",e._emit("load"),e._loadQueue())},_=function(){if(n.usingWebAudio){try{"undefined"!=typeof AudioContext?n.ctx=new AudioContext:"undefined"!=typeof webkitAudioContext?n.ctx=new webkitAudioContext:n.usingWebAudio=!1}catch(e){n.usingWebAudio=!1}n.ctx||(n.usingWebAudio=!1);var e=/iP(hone|od|ad)/.test(n._navigator&&n._navigator.platform),o=n._navigator&&n._navigator.appVersion.match(/OS (\d+)_(\d+)_?(\d+)?/),t=o?parseInt(o[1],10):null;if(e&&t&&t<9){var r=/safari/.test(n._navigator&&n._navigator.userAgent.toLowerCase());n._navigator&&!r&&(n.usingWebAudio=!1)}n.usingWebAudio&&(n.masterGain=void 0===n.ctx.createGain?n.ctx.createGainNode():n.ctx.createGain(),n.masterGain.gain.setValueAtTime(n._muted?0:n._volume,n.ctx.currentTime),n.masterGain.connect(n.ctx.destination)),n._setup()}};"function"==typeof define&&define.amd&&define([],function(){return{Howler:n,Howl:o}}),"undefined"!=typeof exports&&(exports.Howler=n,exports.Howl=o),"undefined"!=typeof global?(global.HowlerGlobal=e,global.Howler=n,global.Howl=o,global.Sound=t):"undefined"!=typeof window&&(window.HowlerGlobal=e,window.Howler=n,window.Howl=o,window.Sound=t)}();
@@ -4267,13 +4388,20 @@ const sfStride=(()=>{
  };
 })();
 </script><script>window.onerror=(m)=>document.querySelector('#task').textContent=m;window.onunhandledrejection=e=>window.onerror(e.reason)</script>
-<script>(async()=>{
- const chunks=await Promise.all(["medina-6e82ddc550f2e61d.bin", "medina-b47814355ba5b212.bin", "medina-705c98e4bb949b54.bin", "medina-14919ba1ba95d39f.bin", "medina-9c79b291bdbf6f02.bin", "medina-369ab24fc6ffe2c8.bin", "medina-d41122c3ef725e39.bin", "medina-64e025a03491c21d.bin", "medina-2166efea9f142fea.bin", "medina-e68c7c17094cb194.bin", "medina-ae50059ec85f5cab.bin", "medina-55a210a3665ec0a7.bin", "medina-d125ed28481008c4.bin", "medina-87c19653f7427003.bin", "medina-b06754858c63e43a.bin", "medina-ef662c470655287c.bin", "medina-fdd1a7d32c3f2fff.bin", "medina-a19e1c0bea7793b5.bin", "medina-81a4341424c47799.bin", "medina-77d04d47ce4372da.bin", "medina-3f81ab872792b347.bin", "medina-c850f435442b385c.bin", "medina-794b9a5bcafb6da0.bin", "medina-a3cc1fb088a8ec87.bin", "medina-6c053ebbf16e0017.bin", "medina-b5286f2e0b626587.bin", "medina-8d2ed3da866c70a7.bin"].map(async file=>{
-   const response=await fetch(file);
-   if (!response.ok) throw Error(file+' HTTP '+response.status);
-   return response.arrayBuffer();
- }));
- const source=await new Response(new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+<script type="application/octet-stream" id="rgData"></script><script type="application/octet-stream" id="rgGeo16"></script><script>(async()=>{
+ const load19=async names=>{
+ const chunks=new Array(names.length);let i=0;
+ async function worker(){while(i<names.length){
+ const j=i++,name=names[j];let resp=await fetch(name);
+ if(!resp.ok)throw Error(name+' HTTP '+resp.status);
+ chunks[j]=await resp.arrayBuffer()
+ }}
+ await Promise.all(Array.from({length:5},worker));return chunks
+};
+const atlas19={"Data": ["v19-6d0c571ea1c45e9a.bin", "v19-489888c56fec8a6b.bin", "v19-89d38951ef0bd8ed.bin"], "Geo16": ["v19-caa935da78bc218b.bin", "v19-190884770d29eb2d.bin", "v19-c64fe3c2997bed89.bin", "v19-f7bfa8bd3555ce3d.bin", "v19-c124ea59ae3a5274.bin", "v19-7063405b3b01ff63.bin", "v19-5c7e046c7a175b50.bin", "v19-46abd7b8c7fd87f6.bin", "v19-1c4b586f3f6f0309.bin"]};
+window.sfaxRegion19=async id=>new Uint8Array(await new Blob(await load19(atlas19[id])).arrayBuffer());
+const chunks=await load19(["v19-5ccfa43b77f22883.bin", "v19-fceef27331d1ea18.bin", "v19-0f7628dd1d1f9a82.bin", "v19-6b220e70f50dfdb7.bin", "v19-742296f443d37ab5.bin", "v19-9d8d2eb9ddee238b.bin", "v19-858352dca2b0ffb3.bin", "v19-5fe6c595a51e20fd.bin", "v19-fdca57726dcd3a56.bin", "v19-1a7d4ad681e32c0e.bin", "v19-d1a2503ecbbd00a5.bin", "v19-f8b0b014695a3790.bin", "v19-e904fde2bde6418b.bin", "v19-b163d67eade7f919.bin", "v19-1547f18144481d48.bin", "v19-79328992d526823d.bin", "v19-f95752f283d1e7bf.bin", "v19-96773802a3c270a4.bin", "v19-5885ee03ea04c978.bin", "v19-8128cefb3961051e.bin"]);
+const stream17=new Blob(chunks).stream();chunks.length=0;const source=await new Response(stream17.pipeThrough(new DecompressionStream('gzip'))).text();
  const script=document.createElement('script');
  script.textContent=source;
  document.body.append(script);
@@ -4916,3 +5044,214 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
 <!-- Boulder 01, Poly Haven, CC0. https://polyhaven.com/a/boulder_01 | Three.js MIT, CSM, FullScreenQuad -->
+<!-- V18 lighting, sky and film code adapted from OpenHiggsfield (ImagineArt).
+Original files: browser-studio/packages/scenes/src/looks.ts and shader.ts
+https://github.com/imagine-art/OpenHiggsfield/tree/74f0bebb71b21ebe701268505405a35e41872ac5/browser-studio/packages/scenes/src
+Modified for the Sfax renderer. Changes include renamed functions, weather,
+solar interpolation, clouds, stars, horizon, grading and Three.js integration.
+The following license applies to these upstream portions.
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+
+-->
