@@ -1,10 +1,12 @@
-# 9al3et Lajded • V46
+# 9al3et Lajded • V54
 
 **[Jouer à Sfax](https://sfe9si.github.io/9al3et-Lajded/)**
 
+Dans **Wilaya**, cherche **Fighters** pour voir la fresque du local du CSS, **Raed Bejaoui** pour rejoindre la salle ou **Mhiri** pour suivre le championnat. Le calendrier et les résultats sont simulés. Le CSS finit toujours champion.
+
 À pied en troisième personne, la caméra s’aligne progressivement sur la marche et recule légèrement pendant la course. Pour regarder autour de toi, glisse sur l’écran, fais glisser la souris ou utilise le stick droit. Le suivi reprend après 1,2 seconde de déplacement sans intervention. C ou V change de vue.
 
-Le site charge les données de la V46 depuis `docs/v46-*.bin`. Les fichiers de la V19 sont conservés pour l’historique. Le garage actuel contient 26 voitures, dont 22 modèles Sketchfab. Les crédits et les licences sont accessibles dans le garage.
+Le site charge les données de la V54 depuis `docs/v54-*.bin`. Les fichiers de la V19 sont conservés pour l’historique. Le garage actuel contient 26 voitures, dont 22 modèles Sketchfab. Les crédits et les licences sont accessibles dans le garage.
 
 ## Historique et crédits de la V19
 
